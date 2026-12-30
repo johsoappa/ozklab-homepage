@@ -1,13 +1,13 @@
 # OZ.K Lab 공식 홈페이지
 
-OZ.K Lab 공식 홈페이지 — 현장에 맞는 CRM, A/S·QC, 업무자동화 시스템을 설계·구축하는 B2B 디지털 솔루션 브랜드.
+OZ.K Lab 공식 홈페이지 — 중소기업과 매장의 반복 업무를 줄이는 업무 자동화 시스템을 설계·구축하는 브랜드.
 
 ## 기술 스택
 
 - **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **Animation**: Framer Motion
+- **Animation**: Framer Motion (자가진단 페이지에서만 사용)
 - **Icons**: Lucide React
 - **Font**: Pretendard (CDN)
 - **Deployment**: Vercel
@@ -17,22 +17,27 @@ OZ.K Lab 공식 홈페이지 — 현장에 맞는 CRM, A/S·QC, 업무자동화 
 
 | 브랜드 | 역할 |
 |--------|------|
-| **OZ.K Lab** (오즈케이랩) | 공식 사업자명 / 운영사 — CRM·A/S·QC·업무자동화 시스템 구축 |
-| **꿈따라** | OZ.K Lab이 운영하는 자녀 진로탐색 서비스 (하단 운영 서비스 영역에서만 연결) |
+| **OZ.K Lab** (오즈케이랩) | 공식 사업자명 / 운영사 — Business Solutions: 기업·매장 업무 자동화 |
+| **꿈따라** | XR & Education: 진로탐색 웹서비스와 XR 직업체험 (`/xr-education`에서 별도 소개·문의) |
 
 > 사업자명은 기존 `좋소아빠`에서 `오즈케이랩`으로 변경되었습니다. `좋소아빠`, `명따라`는 이번 B2B 공식 홈페이지에는 노출하지 않습니다.
 
-## 페이지 섹션
+## 페이지 구성
 
-1. Hero
-2. 고객 문제
-3. 솔루션 (CRM / A/S·QC / Workflow / Platform)
-4. 구축 사례
-5. 도입 절차
-6. About OZ.K Lab
-7. 운영 서비스 (꿈따라)
-8. 상담 신청
-9. Footer
+| 경로 | 내용 |
+|------|------|
+| `/` | 메인. 고객 문제 → 전후 비교 → 대표 솔루션 → 작동 예시(`#cases`) → 차별점 → 도입 절차(`#process`) → 비용 기준 → 회사 소개 → FAQ → 상담 |
+| `/solutions/workflow` · `/solutions/store` · `/solutions/spreadsheet` | 서비스 상세 |
+| `/xr-education` | 꿈따라 XR 직업체험 소개와 교육기관 문의 (업무 자동화 상담과 분리) |
+| `/flow-check` | 3분 업무 자가진단 |
+| `/demo/service-flow.html` | 업무 흐름 시연 화면 (가상 데이터, 검색 제외) |
+| `/terms` · `/privacy` | 약관, 개인정보 처리방침 |
+
+> `/#cases`, `/#process`, `/flow-check`는 카카오채널 메뉴에서 연결 중이므로 주소를 바꾸지 않습니다.
+
+- 서비스 문구와 화면: `app/lib/solutions.ts`
+- 연락처, 상담 시간, 외부 주소: `app/lib/site.ts`
+- 전환 이벤트: `app/lib/track.ts` (`NEXT_PUBLIC_GA_ID`가 설정된 운영 환경에서만 전송, 상담 내용과 연락처는 전송하지 않음)
 
 ## 로컬 개발
 

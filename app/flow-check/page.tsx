@@ -30,8 +30,11 @@ import {
   type QuestionDef,
   type ScoreTier,
 } from "./logic";
+import { track } from "../lib/track";
 
 const PRIMARY = "#E85D30";
+/* 흰 배경의 작은 글자용 (WCAG AA) */
+const PRIMARY_TEXT = "#B9411B";
 
 const TITLE_STYLE: React.CSSProperties = {
   lineHeight: "1.32",
@@ -46,8 +49,8 @@ const BODY_STYLE: React.CSSProperties = {
 };
 
 const TIER_COLORS: Record<ScoreTier, { bg: string; text: string }> = {
-  high: { bg: `${PRIMARY}15`, text: PRIMARY },
-  mid: { bg: "#FDF3E2", text: "#B7862C" },
+  high: { bg: `${PRIMARY}15`, text: PRIMARY_TEXT },
+  mid: { bg: "#FDF3E2", text: "#8A5F10" },
   low: { bg: "#F1F2F4", text: "#6B7280" },
 };
 
@@ -61,7 +64,7 @@ function ProgressBar({ current }: { current: number }) {
         <span className="text-xs font-semibold text-gray-500">
           {current} / {TOTAL_QUESTIONS}
         </span>
-        <span className="text-xs font-semibold" style={{ color: PRIMARY }}>
+        <span className="text-xs font-semibold" style={{ color: PRIMARY_TEXT }}>
           {percent}%
         </span>
       </div>
@@ -88,11 +91,11 @@ function BrandBar() {
       <div className="max-w-2xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-1.5 min-w-0">
           <span className="font-bold text-base text-gray-900 whitespace-nowrap">
-            OZ.K <span style={{ color: PRIMARY }}>Lab</span>
+            OZ.K <span style={{ color: "#B9411B" }}>Lab</span>
           </span>
           <span className="hidden sm:flex items-center gap-1.5 min-w-0">
             <span className="text-gray-300 text-xs">·</span>
-            <span className="text-xs text-gray-400 truncate">업무자동화 자가진단</span>
+            <span className="text-xs text-gray-500 truncate">업무자동화 자가진단</span>
           </span>
         </Link>
         <Link
@@ -111,12 +114,12 @@ function BrandFooter() {
     <footer className="border-t border-gray-100 py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
         <p className="text-sm font-bold text-gray-700 mb-1">
-          OZ.K <span style={{ color: PRIMARY }}>Lab</span>
+          OZ.K <span style={{ color: "#B9411B" }}>Lab</span>
         </p>
-        <p className="text-xs text-gray-400 mb-3">CRM · A/S · QC · 업무 자동화</p>
+        <p className="text-xs text-gray-500 mb-3">중소기업·매장 업무 자동화</p>
         <Link
           href="/"
-          className="text-xs text-gray-400 hover:text-gray-600 transition-colors underline-offset-2 hover:underline"
+          className="text-xs text-gray-500 hover:text-gray-600 transition-colors underline-offset-2 hover:underline"
         >
           홈으로 돌아가기
         </Link>
@@ -206,6 +209,7 @@ export default function FlowCheckPage() {
     if (qIndex < QUESTIONS.length - 1) {
       setQIndex((i) => i + 1);
     } else {
+      track("diagnosis_complete", { segment: "business" });
       setStep("result");
     }
   }
@@ -240,6 +244,7 @@ export default function FlowCheckPage() {
   }
 
   async function handleKakaoStart() {
+    track("kakao_consultation_click", { segment: "business", location: "diagnosis_result" });
     if (diagnosis) {
       try {
         await navigator.clipboard.writeText(diagnosis.summaryText);
@@ -293,8 +298,11 @@ export default function FlowCheckPage() {
 
             <button
               type="button"
-              onClick={() => setStep("quiz")}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-medium text-white text-base transition-opacity hover:opacity-90"
+              onClick={() => {
+                track("diagnosis_start", { segment: "business" });
+                setStep("quiz");
+              }}
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-[#111827] text-base transition-opacity hover:opacity-90"
               style={{ backgroundColor: PRIMARY }}
             >
               3분 무료 진단 시작하기
@@ -317,7 +325,7 @@ export default function FlowCheckPage() {
                 Q{question.no}. {question.title}
               </h2>
               {question.multi && (
-                <p className="text-xs text-gray-400 mb-5">
+                <p className="text-xs text-gray-500 mb-5">
                   복수 선택 가능 (해당 사항이 없으면 목록의 &lsquo;없음&rsquo;류 항목을 선택하세요)
                 </p>
               )}
@@ -357,7 +365,7 @@ export default function FlowCheckPage() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl font-medium text-white transition-opacity hover:opacity-90 text-sm"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl font-semibold text-[#111827] transition-opacity hover:opacity-90 text-sm"
                 style={{ backgroundColor: PRIMARY }}
               >
                 {qIndex === QUESTIONS.length - 1 ? "결과 보기" : "다음"}
@@ -377,7 +385,7 @@ export default function FlowCheckPage() {
             <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-8 mb-5">
               <div
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
-                style={{ backgroundColor: `${PRIMARY}18`, color: PRIMARY }}
+                style={{ backgroundColor: `${PRIMARY}18`, color: PRIMARY_TEXT }}
               >
                 현재 추천 단계
               </div>
@@ -392,7 +400,7 @@ export default function FlowCheckPage() {
             {/* 업무 운영 부담도 — 추천 단계를 뒷받침하는 참고 지표 */}
             <div className="bg-white border border-gray-100 rounded-2xl p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold tracking-widest uppercase mb-1.5 text-gray-400">
+                <p className="text-xs font-semibold tracking-widest uppercase mb-1.5 text-gray-500">
                   업무 운영 부담도
                 </p>
                 <div
@@ -414,7 +422,7 @@ export default function FlowCheckPage() {
             <div className="grid sm:grid-cols-2 gap-5 mb-5">
               {/* 병목 */}
               <div className="bg-white border border-gray-100 rounded-2xl p-6">
-                <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY }}>
+                <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
                   현재 가장 큰 병목
                 </p>
                 <ul className="space-y-2">
@@ -429,14 +437,14 @@ export default function FlowCheckPage() {
 
               {/* 절감 시간 */}
               <div className="bg-white border border-gray-100 rounded-2xl p-6">
-                <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY }}>
+                <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
                   예상 절감 시간
                 </p>
                 <div className="flex items-center gap-2 mb-2">
                   <Clock size={18} style={{ color: PRIMARY }} />
                   <span className="text-lg font-bold text-gray-900">{diagnosis.timeSaving}</span>
                 </div>
-                <p className="text-xs text-gray-400" style={{ lineHeight: "1.7" }}>
+                <p className="text-xs text-gray-500" style={{ lineHeight: "1.7" }}>
                   위 결과는 입력한 응답을 기준으로 한 참고용 예상치입니다. 실제 절감 효과와 구축 범위는 업무 흐름 확인 후 달라질 수 있습니다.
                 </p>
               </div>
@@ -444,7 +452,7 @@ export default function FlowCheckPage() {
 
             {/* 1차 적용 범위 */}
             <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-7 mb-5">
-              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY }}>
+              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
                 추천 1차 적용 범위
               </p>
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
@@ -459,7 +467,7 @@ export default function FlowCheckPage() {
 
             {/* 무료 15분 확인 내용 */}
             <div className="rounded-2xl p-6 sm:p-7 mb-8" style={{ backgroundColor: "#F8F9FA" }}>
-              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY }}>
+              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
                 무료 15분에서 확인할 내용
               </p>
               <ul className="space-y-2">
@@ -467,7 +475,7 @@ export default function FlowCheckPage() {
                   <li key={item} className="flex items-start gap-2.5 text-sm text-gray-700" style={BODY_STYLE}>
                     <span
                       className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold"
-                      style={{ backgroundColor: `${PRIMARY}18`, color: PRIMARY }}
+                      style={{ backgroundColor: `${PRIMARY}18`, color: PRIMARY_TEXT }}
                     >
                       {i + 1}
                     </span>
@@ -483,7 +491,7 @@ export default function FlowCheckPage() {
                 <button
                   type="button"
                   onClick={handleKakaoStart}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-medium text-white text-sm transition-opacity hover:opacity-90"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#111827] text-sm transition-opacity hover:opacity-90"
                   style={{ backgroundColor: PRIMARY }}
                 >
                   <MessageCircle size={16} />
@@ -545,7 +553,7 @@ export default function FlowCheckPage() {
                 type="button"
                 onClick={() => setShowConsultant(false)}
                 aria-label="닫기"
-                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-600 transition-colors"
               >
                 <X size={18} />
               </button>
@@ -588,7 +596,7 @@ export default function FlowCheckPage() {
             </dl>
 
             <div className="mt-6 pt-5 border-t border-gray-100">
-              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY }}>
+              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
                 무료 15분 상담 확인 질문
               </p>
               <ol className="space-y-2 list-decimal list-inside">
@@ -620,7 +628,7 @@ export default function FlowCheckPage() {
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-semibold text-gray-400">{label}</dt>
+      <dt className="text-xs font-semibold text-gray-500">{label}</dt>
       <dd className="text-gray-800" style={{ wordBreak: "keep-all" }}>
         {value}
       </dd>

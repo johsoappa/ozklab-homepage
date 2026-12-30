@@ -4,7 +4,6 @@
   --primary: #E85D30;
   --background: #ffffff;
   --foreground: #171717;
-  --section-bg: #F8F9FA;
 }
 
 @theme inline {
@@ -13,16 +12,79 @@
   --color-primary: var(--primary);
 }
 
+/*
+ * 브랜드 색 사용 규칙
+ * - brand(#E85D30): 버튼 배경, 큰 글자. 버튼 글자는 ink(#111827)를 쓴다 (흰 글자는 대비 부족).
+ * - brand-ink(#B9411B): 흰 배경 위의 작은 글자와 아이콘 (WCAG AA 통과).
+ */
+@theme {
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand: #E85D30;
+  --color-brand-ink: #B9411B;
+  --color-brand-soft: #FDF1EC;
+  --color-ink: #111827;
+  --color-body: #4B5563;
+  --color-line: #E3E6EA;
+  --color-mist: #F5F6F7;
+}
+
 * {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-ink);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  }
+  .h-section {
+    @apply text-[1.75rem] sm:text-4xl font-extrabold text-ink text-balance;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    @apply text-base sm:text-lg text-body;
+    line-height: 1.75;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-base font-semibold text-center transition-colors;
+  }
+  .btn-primary {
+    @apply bg-brand text-ink hover:bg-[#F0733F];
+  }
+  .btn-line {
+    @apply border border-gray-300 bg-white text-ink hover:border-gray-500;
+  }
+  .tag {
+    @apply inline-flex items-center rounded border border-gray-300 bg-white px-2 py-0.5 text-[13px] font-semibold text-gray-700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

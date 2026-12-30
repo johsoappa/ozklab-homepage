@@ -1,470 +1,120 @@
-"use client";
-
-import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { MotionConfig, motion } from "framer-motion";
-import {
-  Users,
-  Wrench,
-  FileText,
-  Layers,
-  ClipboardList,
-  History,
-  ScrollText,
-  Settings2,
-  Search,
-  Hammer,
-  RefreshCw,
-  ArrowRight,
-  ChevronRight,
-  Mail,
-  MessageCircle,
-  GraduationCap,
-  Menu,
-  X,
-  Check,
-  Clock,
-  ChevronDown,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import ContactSection from "./components/ContactSection";
+import FaqList, { type FaqItem } from "./components/FaqList";
+import MobileCta from "./components/MobileCta";
+import ScreenFigure from "./components/ScreenFigure";
+import SheetDemo from "./components/SheetDemo";
+import SiteFooter from "./components/SiteFooter";
+import SiteHeader from "./components/SiteHeader";
+import TrackedLink from "./components/TrackedLink";
+import { BUSINESS_EMAIL, KAKAO_CHANNEL_URL, SITE_URL, jsonLd } from "./lib/site";
+import { SCREENS, SOLUTIONS, getSolution, type SolutionSlug } from "./lib/solutions";
 
-const PRIMARY = "#E85D30";
-
-/* 한글 대제목 공통 규칙 — letter-spacing -0.03em, line-height 1.32, keep-all, balance */
-const TITLE_STYLE: React.CSSProperties = {
-  lineHeight: "1.32",
-  letterSpacing: "-0.03em",
-  wordBreak: "keep-all",
-  textWrap: "balance",
-};
-
-/* 본문·설명 문구 공통 규칙 — line-height 1.85, keep-all */
-const BODY_STYLE: React.CSSProperties = {
-  lineHeight: "1.85",
-  wordBreak: "keep-all",
-};
-
-function FadeIn({
-  children,
-  delay = 0,
-  className = "",
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function DiagnosisIntroModal({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const titleId = "diagnosis-intro-title";
-
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  useEffect(() => {
-    if (open) closeButtonRef.current?.focus();
-  }, [open]);
-
-  if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-6"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-6 sm:p-7"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4 mb-3">
-          <h2
-            id={titleId}
-            className="text-lg sm:text-xl font-bold text-gray-900"
-            style={TITLE_STYLE}
-          >
-            실제 데이터 없이 업무 흐름부터 확인해 보세요
-          </h2>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="flex-shrink-0 p-1.5 -m-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="text-sm text-gray-600 space-y-3 mb-6" style={BODY_STYLE}>
-          <p>
-            몇 가지 간단한 질문을 통해, 우리 회사에서 먼저 정리하면 좋은 업무
-            영역을 살펴볼 수 있습니다.
-          </p>
-          <p>회사명·고객 정보·직원 정보·거래처 정보는 입력하지 않아도 됩니다.</p>
-          <p>
-            이 진단은 상담 신청이나 계약을 위한 절차가 아닌, 현재 업무를
-            점검하기 위한 참고용입니다.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link
-            href="/flow-check"
-            className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-[#111827] text-base transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-            style={{ backgroundColor: PRIMARY }}
-          >
-            진단 시작하기
-          </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium text-gray-600 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all text-sm"
-          >
-            나중에 할게요
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Nav() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const links = [
-    { href: "#about", label: "소개" },
-    { href: "#solutions", label: "솔루션" },
-    { href: "#cases", label: "구축 사례" },
-    { href: "#process", label: "도입 절차" },
-    { href: "#services", label: "운영 서비스" },
-    { href: "#faq", label: "자주 묻는 질문" },
-  ];
-
-  return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-white/90 backdrop-blur-md shadow-sm" : "bg-transparent"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <a href="#hero" className="inline-flex items-center gap-[0.25em] min-h-11 font-bold text-xl text-gray-900">
-            OZ.K <span style={{ color: PRIMARY }}>Lab</span>
-          </a>
-
-          {/* Desktop */}
-          <div className="hidden md:flex items-center gap-6">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              className="ml-2 px-4 py-2 rounded-lg text-sm font-semibold text-[#111827] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-              style={{ backgroundColor: PRIMARY }}
-            >
-              상담 신청
-            </a>
-          </div>
-
-          {/* Mobile toggle */}
-          <div className="md:hidden flex items-center gap-1">
-            <a
-              href="#contact"
-              className="px-3 min-h-11 inline-flex items-center rounded-lg text-sm font-semibold text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-              style={{ backgroundColor: PRIMARY }}
-            >
-              상담 신청
-            </a>
-            <button
-              className="w-11 h-11 inline-flex items-center justify-center rounded-md text-gray-600"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? "메뉴 닫기" : "메뉴 열기"}
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {menuOpen && (
-          <div className="md:hidden bg-white border-t border-gray-100 py-4 shadow-lg rounded-b-xl">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="px-4 pt-2">
-              <a
-                href="#contact"
-                className="block text-center px-4 py-2.5 rounded-lg text-sm font-semibold text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-                style={{ backgroundColor: PRIMARY }}
-                onClick={() => setMenuOpen(false)}
-              >
-                상담 신청
-              </a>
-            </div>
-          </div>
-        )}
-      </div>
-    </nav>
-  );
-}
-
-function HeroMock() {
-  const steps = [
-    { label: "접수", note: "증상·첨부 등록", done: true },
-    { label: "점검·작업", note: "작업 내역 기록", done: true },
-    { label: "부품·비용 안내", note: "업체 안내문 작성", done: true },
-    { label: "발송", note: "이력에 자동 반영", done: false },
-  ];
-  return (
-    <div
-      aria-hidden="true"
-      className="rounded-2xl border border-gray-200 bg-white shadow-lg overflow-hidden"
-    >
-      <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-gray-100 bg-gray-50">
-        <span className="w-2.5 h-2.5 rounded-full bg-gray-300" />
-        <span className="w-2.5 h-2.5 rounded-full bg-gray-300" />
-        <span className="w-2.5 h-2.5 rounded-full bg-gray-300" />
-        <span className="ml-3 text-xs font-medium text-gray-600">A/S 이력 조회</span>
-        <span className="ml-auto rounded-full bg-gray-200 px-2.5 py-0.5 text-xs font-medium text-gray-700">예시 화면 · 가상 데이터</span>
-      </div>
-      <div className="p-4 sm:p-5">
-        <div className="flex gap-2 mb-5">
-          <div className="flex-1 flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500">
-            <Search size={14} />
-            시리얼번호 SN-EXAMPLE-0001
-          </div>
-          <div
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-[#111827]"
-            style={{ backgroundColor: PRIMARY }}
-          >
-            조회
-          </div>
-        </div>
-        <p className="text-xs font-semibold text-gray-500 mb-3">처리 이력</p>
-        <ol>
-          {steps.map((s, i) => (
-            <li key={i} className="relative flex gap-3 pb-3.5 last:pb-0">
-              {i < steps.length - 1 && (
-                <span className="absolute left-[11px] top-6 bottom-0 w-px bg-gray-200" />
-              )}
-              <span
-                className="relative z-10 shrink-0 w-6 h-6 rounded-full flex items-center justify-center"
-                style={
-                  s.done
-                    ? { backgroundColor: PRIMARY, color: "#fff" }
-                    : { backgroundColor: "#fff", border: `1.5px solid ${PRIMARY}` }
-                }
-              >
-                {s.done && <Check size={13} strokeWidth={3} />}
-              </span>
-              <div className="flex-1 flex items-baseline justify-between gap-3 -mt-0.5">
-                <span className="text-sm font-semibold text-gray-900">{s.label}</span>
-                <span className="text-xs text-gray-500">{s.note}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div
-          className="mt-5 flex items-center gap-2 rounded-lg px-3 py-2.5 text-[13px] text-gray-700"
-          style={{ backgroundColor: `${PRIMARY}12` }}
-        >
-          <ClipboardList size={15} style={{ color: PRIMARY }} />
-          입력한 내용으로 오늘의 업무일지가 정리됩니다
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const heroCards = [
-  {
-    icon: <Users size={18} />,
-    title: "고객 정보가 흩어져 있나요?",
-    desc: "상담·작업·첨부 이력을 한곳에서 관리합니다.",
-  },
-  {
-    icon: <Wrench size={18} />,
-    title: "A/S·QC 이력이 이어지지 않나요?",
-    desc: "시리얼번호와 작업 이력을 기준으로 흐름을 정리합니다.",
-  },
-  {
-    icon: <FileText size={18} />,
-    title: "보고와 안내문 작성이 반복되나요?",
-    desc: "업무 데이터를 기준으로 보고·안내 흐름을 자동화합니다.",
-  },
+const problems: { text: string; slug: SolutionSlug }[] = [
+  { text: "매일 반복하는 엑셀 입력과 자료 취합", slug: "spreadsheet" },
+  { text: "담당자마다 달라지는 업무 처리 방식", slug: "workflow" },
+  { text: "진행 상황을 확인하려고 되풀이하는 연락", slug: "workflow" },
+  { text: "월말마다 정리하는 출퇴근과 근무시간", slug: "store" },
+  { text: "매주 처음부터 다시 만드는 보고서", slug: "spreadsheet" },
 ];
 
-const problemCards = [
-  {
-    icon: <Users size={24} />,
-    title: "고객 정보가 사람마다 다릅니다",
-    desc: "고객정보, 상담내용, 사진·첨부, 요청사항이 담당자별로 흩어집니다.",
-  },
-  {
-    icon: <History size={24} />,
-    title: "작업 이력이 이어지지 않습니다",
-    desc: "접수, 수리, 재고, 비용, 발송 이력이 분리되어 이전 처리 내용을 찾기 어렵습니다.",
-  },
-  {
-    icon: <ScrollText size={24} />,
-    title: "보고와 안내가 수작업입니다",
-    desc: "업무일지, 업체 안내, 보고 자료를 반복해서 정리하고 복사해야 합니다.",
-  },
-  {
-    icon: <Settings2 size={24} />,
-    title: "기존 시스템이 현장에 맞지 않습니다",
-    desc: "현재 사용하는 ERP나 시트가 있어도 실제 담당자의 입력 흐름과 맞지 않는 경우가 많습니다.",
-  },
+const beforeAfter = [
+  ["수기로 적고 나중에 다시 입력", "필요한 항목을 한 번 입력해 함께 사용"],
+  ["담당자별 파일에 흩어진 자료", "고객, 작업, 근무 기록을 한곳에서 조회"],
+  ["복사와 붙여넣기로 만드는 집계표", "입력한 데이터로 집계표와 보고서 생성"],
+  ["전화와 메신저로 진행 상황 확인", "화면에서 상태와 담당자를 바로 확인"],
 ];
 
-const solutionCards = [
-  {
-    tag: "CRM",
-    icon: <Users size={24} />,
-    title: "고객·상담 관리",
-    desc: "고객 기본정보, 상담내용, 사진·첨부, 요청사항과 이력을 한곳에서 관리합니다.",
-  },
-  {
-    tag: "A/S·QC",
-    icon: <Wrench size={24} />,
-    title: "A/S·리퍼·QC 관리",
-    desc: "접수부터 작업, 부품, 비용 안내, 발송, 이력 조회까지 운영 흐름을 연결합니다.",
-  },
-  {
-    tag: "Workflow",
-    icon: <ClipboardList size={24} />,
-    title: "업무일지·보고 자동화",
-    desc: "현장 입력 데이터를 기준으로 업무일지, 현황, 안내문, 보고 자료를 빠르게 정리합니다.",
-  },
-  {
-    tag: "Platform",
-    icon: <Layers size={24} />,
-    title: "맞춤형 운영 시스템",
-    desc: "기존 엑셀·구글시트·업무 도구의 흐름을 분석해 우리 조직에 맞는 웹 기반 운영 구조를 설계합니다.",
-  },
-];
-
-const caseStudies = [
+const improvementCases = [
   {
     title: "A/S·리퍼 업무일지 자동화",
-    problemLabel: "문제",
-    problem: "서비스 처리 대장 데이터를 매일 수작업으로 분류하고 업무일지를 작성해야 했습니다.",
-    approachLabel: "구축 방향",
+    problem: "서비스 처리 대장을 매일 손으로 분류해 업무일지를 작성해야 했습니다.",
     approach:
-      "원본 데이터 복사·붙여넣기만으로 리퍼·A/S 분류, 동일 시리얼번호 기준 집계, 업체별 처리 내역과 담당자별 업무일지를 생성하도록 구성했습니다.",
-    valueLabel: "핵심 가치",
-    value: "반복 집계 시간을 줄이고, 팀원이 같은 기준으로 오늘의 업무를 공유할 수 있도록 했습니다.",
+      "원본 데이터를 붙여넣으면 리퍼와 A/S를 분류하고, 시리얼번호 기준 집계와 담당자별 업무일지를 만들도록 구성했습니다.",
+    result: "반복 집계를 줄이고 팀원이 같은 기준으로 오늘의 업무를 공유합니다.",
   },
   {
     title: "A/S·QC 통합 운영관리 구조 설계",
-    problemLabel: "문제",
-    problem: "접수, 작업관리, 부품, 비용 안내, 장비 이력, 업무보고가 여러 자료와 담당자에게 나뉘어 있었습니다.",
-    approachLabel: "구축 방향",
-    approach:
-      "시리얼번호 기반 종전 이력 조회를 중심으로 접수·작업·부품·업체 안내·보고 흐름을 하나의 운영 플랫폼으로 연결하는 구조를 설계했습니다.",
-    valueLabel: "핵심 가치",
-    value: "담당자가 바뀌어도 누적 이력을 확인하고, 동일한 기준으로 업무를 이어갈 수 있습니다.",
+    problem: "접수, 작업, 부품, 비용 안내, 장비 이력이 여러 자료와 담당자에게 나뉘어 있었습니다.",
+    approach: "시리얼번호로 이전 이력을 조회하고 접수부터 보고까지 하나로 잇는 운영 구조를 설계했습니다.",
+    result: "담당자가 바뀌어도 누적 이력을 보고 같은 기준으로 업무를 이어가도록 했습니다.",
   },
+];
+
+const strengths = [
+  { title: "업무 흐름부터 봅니다", desc: "기능 목록보다 지금 일이 어떤 순서로 움직이는지 먼저 확인합니다." },
+  { title: "쓰던 환경에서 시작합니다", desc: "엑셀과 구글시트를 살펴보고, 그대로 둘 것과 바꿀 것을 나눕니다." },
+  { title: "필요한 기능부터 적용합니다", desc: "가장 번거로운 업무 하나를 먼저 개선하고 범위를 넓혀 갑니다." },
+  { title: "실제로 쓰는 사람에게 맞춥니다", desc: "입력하는 직원과 확인하는 관리자가 모두 쓰기 편한지 점검합니다." },
+  { title: "범위를 분명히 안내합니다", desc: "무엇을 만들고 무엇이 별도인지 시작하기 전에 정리해 드립니다." },
 ];
 
 const processSteps = [
-  {
-    icon: <Search size={28} />,
-    step: "01",
-    title: "업무 진단",
-    desc: "현재 사용하는 자료, 담당자 역할, 반복 업무와 병목을 함께 확인합니다.",
-  },
-  {
-    icon: <Layers size={28} />,
-    step: "02",
-    title: "구조 설계",
-    desc: "고객·작업·재고·보고 중 필요한 흐름을 우선순위에 맞게 설계합니다.",
-  },
-  {
-    icon: <Hammer size={28} />,
-    step: "03",
-    title: "구축·테스트",
-    desc: "실제 담당자가 사용할 수 있도록 화면과 입력 흐름을 구현하고 점검합니다.",
-  },
-  {
-    icon: <RefreshCw size={28} />,
-    step: "04",
-    title: "운영 개선",
-    desc: "사용 과정에서 발생하는 불편을 확인하고, 다음 개선 범위를 함께 정리합니다.",
-  },
+  { title: "업무 상담", desc: "현재 사용하는 방식과 가장 불편한 업무를 확인합니다." },
+  { title: "개선 방향 제안", desc: "적용할 수 있는 솔루션과 예상 작업 범위를 안내합니다." },
+  { title: "견적 및 구축", desc: "합의한 범위를 기준으로 견적을 확정하고 시스템을 구축합니다." },
+  { title: "도입 및 사용 안내", desc: "정상 작동을 함께 확인하고 사용 방법을 안내합니다." },
 ];
 
-/* TODO(대표님 확인): 실제 운영 시간·답변 목표 시간에 맞게 수정 */
-const RESPONSE_INFO = "운영 시간 평일 10:00 ~ 18:00 · 문의 시 2시간 이내 답변 가능 (운영 시간 외 문의는 다음 영업일에 확인합니다)";
+const costFactors = [
+  "개선할 업무의 수와 복잡한 정도",
+  "사용하는 인원과 권한 구분",
+  "기존 자료를 옮겨야 하는지 여부",
+  "다른 프로그램과의 연동 여부",
+];
 
-const faqItems = [
+const preparations = [
+  "지금 쓰는 엑셀, 시트, 종이 양식 (고객 정보는 지운 것)",
+  "반복해서 처리하는 업무 목록",
+  "함께 사용할 인원과 현재 쓰는 프로그램",
+];
+
+const faqItems: FaqItem[] = [
   {
-    q: "어떤 순서로 진행되나요?",
-    a: "업무 진단 → 구조 설계 → 구축·테스트 → 운영 개선 순서로 진행합니다. 먼저 현재 사용하는 자료와 담당자별 입력 흐름을 확인한 뒤, 우선순위에 맞게 범위를 정합니다.",
+    q: "기존 엑셀이나 구글시트를 계속 사용할 수 있나요?",
+    a: "대부분 현재 자료를 출발점으로 삼습니다. 기존 시트의 항목과 입력 방식을 확인한 뒤, 그대로 둘 부분과 새로 만들 부분을 상담에서 함께 정합니다.",
   },
   {
-    q: "지금 쓰는 엑셀·구글시트를 그대로 활용할 수 있나요?",
-    a: "대부분 현재 자료를 출발점으로 삼습니다. 기존 시트의 항목과 입력 방식을 분석해, 새 시스템으로 옮길 범위와 그대로 둘 부분을 상담에서 함께 정합니다.",
+    q: "작은 매장이나 1인 사업장도 도입할 수 있나요?",
+    a: "가능합니다. 가장 번거로운 업무 하나부터 시작할 수 있습니다. 다만 자동화보다 간단한 양식 정리로 충분한 경우에는 그렇게 안내해 드립니다.",
   },
   {
-    q: "비용과 기간은 어떻게 정해지나요?",
-    a: "구축 범위, 사용 인원, 기존 자료 이전 여부 등에 따라 달라져 고정 가격표를 두지 않습니다. 업무 진단 후 범위를 정리해 견적과 일정을 안내해 드립니다.",
+    q: "개발 지식이 없어도 사용할 수 있나요?",
+    a: "네. 직원이 직접 입력하고 확인하는 화면을 기준으로 만들고, 도입할 때 사용 방법을 안내합니다.",
+  },
+  {
+    q: "우리 회사 업무 방식에 맞게 수정할 수 있나요?",
+    a: "기업 업무 자동화와 엑셀·보고서 자동화는 업무 방식에 맞춰 만듭니다. 수정할 수 있는 범위와 횟수는 견적 단계에서 함께 정합니다.",
+  },
+  {
+    q: "구축 비용은 어떻게 결정되나요?",
+    a: "업무의 수, 사용 인원, 기존 자료 이전, 외부 연동 여부에 따라 달라집니다. 상담에서 범위를 확인한 뒤 견적과 일정을 안내해 드립니다.",
+  },
+  {
+    q: "구축 이후 사용 방법도 안내받을 수 있나요?",
+    a: "도입 단계에서 정상 작동을 확인하고 사용 방법을 안내합니다. 이후의 기능 추가와 운영 지원은 범위를 따로 정해 진행합니다.",
+  },
+  {
+    q: "기존 업무 자료는 어떻게 관리하나요?",
+    a: "상담 단계에서는 고객 명단이나 원본 파일을 보내지 않으셔도 됩니다. 구축에 필요한 자료의 범위와 보관, 삭제 방법은 계약 전에 협의합니다.",
   },
   {
     q: "상담을 신청하면 바로 계약해야 하나요?",
-    a: "아닙니다. 상담과 업무 진단은 현재 업무를 점검하는 단계이며, 상담 신청만으로 계약이 진행되지 않습니다. 범위와 조건은 상담 후 견적서·계약서로 확인하실 수 있습니다.",
-  },
-  {
-    q: "업무 진단에 회사나 고객 정보를 입력해야 하나요?",
-    a: "입력하지 않으셔도 됩니다. 회사명·고객 정보·직원 정보·거래처 정보 없이 질문에 답하는 방식이며, 응답 내용은 서버로 전송되지 않고 브라우저 화면에서만 처리됩니다.",
+    a: "아닙니다. 상담은 현재 업무를 점검하는 단계이며, 상담 신청만으로 계약이 진행되지 않습니다. 범위와 조건은 견적서와 계약서로 확인하실 수 있습니다.",
   },
 ];
+
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "오즈케이랩",
+  alternateName: "OZ.K Lab",
+  url: `${SITE_URL}/`,
+  email: BUSINESS_EMAIL,
+  description: "중소기업과 소규모 사업장의 반복 업무를 실제로 쓰는 시스템으로 개선하는 업무 자동화 기업",
+  sameAs: [KAKAO_CHANNEL_URL],
+};
 
 const FAQ_JSON_LD = {
   "@context": "https://schema.org",
@@ -476,712 +126,406 @@ const FAQ_JSON_LD = {
   })),
 };
 
-function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  return (
-    <section id="faq" className="py-16 sm:py-20" style={{ backgroundColor: "#F8F9FA" }}>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <FadeIn>
-          <div className="mb-8">
-            <p
-              className="text-xs font-semibold tracking-widest uppercase mb-3"
-              style={{ color: PRIMARY }}
-            >
-              FAQ
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900" style={TITLE_STYLE}>
-              시작 전에 자주 묻는 질문
-            </h2>
-          </div>
-        </FadeIn>
-
-        <div className="space-y-3">
-          {faqItems.map((item, i) => {
-            const open = openIndex === i;
-            return (
-              <div key={i} className="bg-white border border-gray-100 rounded-2xl">
-                <h3>
-                  <button
-                    type="button"
-                    id={`faq-q-${i}`}
-                    aria-expanded={open}
-                    aria-controls={`faq-a-${i}`}
-                    onClick={() => setOpenIndex(open ? null : i)}
-                    className="w-full min-h-14 flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-gray-900 text-[15px] rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-                    style={{ wordBreak: "keep-all" }}
-                  >
-                    {item.q}
-                    <ChevronDown
-                      size={18}
-                      aria-hidden="true"
-                      className={`shrink-0 text-gray-500 transition-transform duration-300 motion-reduce:transition-none ${
-                        open ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                </h3>
-                <div
-                  id={`faq-a-${i}`}
-                  role="region"
-                  aria-labelledby={`faq-q-${i}`}
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
-                    open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="px-5 pb-5 text-sm text-gray-600" style={BODY_STYLE}>
-                      {item.a}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+function SolutionVisual({ slug }: { slug: SolutionSlug }) {
+  if (slug === "workflow") {
+    return <ScreenFigure screen={SCREENS.flowIntake} sizes="(min-width: 1024px) 620px, 100vw" />;
+  }
+  if (slug === "store") {
+    return (
+      <div className="grid grid-cols-[1fr_2fr] items-end gap-3 sm:gap-4">
+        <ScreenFigure screen={SCREENS.albaWorker} sizes="(min-width: 1024px) 200px, 33vw" showCaption={false} />
+        <ScreenFigure screen={SCREENS.albaOwner} sizes="(min-width: 1024px) 400px, 66vw" showCaption={false} />
+        <p className="col-span-2 text-sm text-body">알바노트 직원 화면과 사장님 화면, 가상 데이터</p>
       </div>
-    </section>
-  );
+    );
+  }
+  return <SheetDemo />;
 }
-
-/* 모바일(768px 미만) 하단 고정 CTA — 히어로를 지나면 나타나고, 상담 섹션이 보이면 숨긴다 */
-function MobileStickyCta({ onClick }: { onClick: () => void }) {
-  const [pastHero, setPastHero] = useState(false);
-  const [contactVisible, setContactVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > 480);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const el = document.getElementById("contact");
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setContactVisible(entry.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const show = pastHero && !contactVisible;
-
-  return (
-    <div
-      aria-hidden={!show}
-      className={`md:hidden fixed inset-x-0 bottom-0 z-40 px-4 pt-3 bg-white/95 backdrop-blur border-t border-gray-100 transition-transform duration-300 motion-reduce:transition-none ${
-        show ? "translate-y-0" : "translate-y-full"
-      }`}
-      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-    >
-      <button
-        type="button"
-        tabIndex={show ? 0 : -1}
-        onClick={onClick}
-        className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-[#111827] text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-        style={{ backgroundColor: PRIMARY }}
-      >
-        우리 회사 업무 진단 받기
-        <ArrowRight size={15} />
-      </button>
-    </div>
-  );
-}
-
-const CONTACT_MAILTO =
-  "mailto:contact@ozklab.com?subject=" +
-  encodeURIComponent("[OZ.K Lab] 업무 시스템 구축 상담 문의");
-
-const KAKAO_CHANNEL_URL = "https://pf.kakao.com/_AxdxexhX";
-
-const ORGANIZATION_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "오즈케이랩",
-  alternateName: "OZ.K Lab",
-  url: "https://ozklab.kr/",
-};
 
 export default function Home() {
-  const [showDiagnosisIntro, setShowDiagnosisIntro] = useState(false);
-
   return (
-    <MotionConfig reducedMotion="user">
-    <main className="font-sans">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(FAQ_JSON_LD).replace(/</g, "\\u003c"),
-        }}
-      />
-      <Nav />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ORGANIZATION_JSON_LD)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(FAQ_JSON_LD)} />
+      <SiteHeader />
 
-      {/* ─── Hero ─── */}
-      <section
-        id="hero"
-        className="min-h-[calc(100vh-64px)] flex items-center bg-white mt-16"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 w-full">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            {/* Left: text */}
-            <motion.div
-              initial={{ y: 12 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-            >
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6"
-                style={{ backgroundColor: `${PRIMARY}18`, color: PRIMARY }}
-              >
-                <Layers size={13} />
-                CRM · A/S·QC · 업무 자동화
-              </div>
+      <main id="main">
+        {/* Hero */}
+        <section id="hero" className="overflow-hidden bg-mist">
+          <div className="wrap grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:py-24">
+            <div>
               <h1
-                className="text-4xl sm:text-5xl font-bold text-gray-900 mb-5"
-                style={TITLE_STYLE}
+                className="text-[2.125rem] font-extrabold text-ink sm:text-5xl lg:text-[2.875rem] xl:text-[3.25rem]"
+                style={{ lineHeight: 1.24, letterSpacing: "-0.035em" }}
               >
-                고객관리부터 작업·보고까지,
+                반복되는 업무는 줄이고,
                 <br />
-                <span style={{ color: PRIMARY }}>현장에 맞는 업무 시스템</span>
-                을 구축합니다.
+                <span className="text-brand">사업에 집중하세요.</span>
               </h1>
-              <p className="text-base sm:text-lg text-gray-500 mb-8 max-w-md" style={BODY_STYLE}>
-                엑셀, 메신저, 종이와 담당자 기억에 흩어진 업무를 누구나 이어서{" "}
-                <span className="whitespace-nowrap">처리할 수 있는 운영 시스템으로 바꿉니다.</span>
+              <p className="lead mt-5 max-w-lg">
+                엑셀·구글시트부터 고객관리, 업무관리, 매장 운영까지. OZ.K Lab이 현장에 맞는 업무 자동화 시스템을
+                구축합니다.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowDiagnosisIntro(true)}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-[#111827] transition-opacity hover:opacity-90 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-                  style={{ backgroundColor: PRIMARY }}
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <TrackedLink
+                  href="#contact"
+                  event="consultation_click"
+                  params={{ segment: "business", location: "hero" }}
+                  className="btn btn-primary min-h-13 px-7"
                 >
-                  우리 회사 업무 진단 받기
-                  <ArrowRight size={15} />
-                </button>
-                <a
-                  href="#cases"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium text-gray-700 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all text-sm"
-                >
-                  구축 사례 보기
-                  <ChevronRight size={15} />
+                  업무 자동화 상담
+                </TrackedLink>
+                <a href="#cases" className="btn btn-line min-h-13 px-6">
+                  실제 작동 예시 보기
                 </a>
               </div>
-            </motion.div>
-
-            {/* Right: problem-solving cards */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1, ease: "easeOut" }}
-              className="flex flex-col gap-3"
-            >
-              <div className="hidden md:block order-last lg:order-first">
-                <HeroMock />
-              </div>
-              {heroCards.map((card, i) => (
-                <div
-                  key={i}
-                  className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex items-start gap-3"
+              <p className="mt-5 text-[15px] text-body">
+                무엇부터 바꿀지 막막하다면{" "}
+                <Link
+                  href="/flow-check"
+                  className="inline-flex min-h-11 items-center font-semibold text-brand-ink underline underline-offset-4"
                 >
-                  <div
-                    className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: `${PRIMARY}15`, color: PRIMARY }}
+                  3분 업무 자가진단
+                </Link>
+              </p>
+            </div>
+
+            <div className="relative pb-6 lg:-mr-24 xl:-mr-32">
+              <ScreenFigure
+                screen={SCREENS.flowDashboard}
+                sizes="(min-width: 1024px) 760px, 100vw"
+                eager
+                showCaption={false}
+                className="overflow-hidden rounded-lg shadow-[0_24px_60px_-24px_rgba(17,24,39,0.35)]"
+              />
+              <ScreenFigure
+                screen={SCREENS.albaWorker}
+                sizes="180px"
+                showCaption={false}
+                className="absolute bottom-0 left-3 w-[27%] max-w-44 overflow-hidden rounded-lg shadow-[0_18px_40px_-12px_rgba(17,24,39,0.45)] sm:left-5 lg:-left-8"
+              />
+              <p className="mt-3 pl-[33%] text-sm text-body lg:pl-44">OZ.K Lab 솔루션 시연 화면, 가상 데이터</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 고객 문제 */}
+        <section id="problems" className="bg-white py-16 sm:py-24">
+          <div className="wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <h2 className="h-section">혹시 이런 업무 때문에 시간을 쓰고 계신가요?</h2>
+              <p className="lead mt-4">가까운 상황을 누르면 해결 방법으로 이동합니다.</p>
+            </div>
+            <ul className="border-t border-line">
+              {problems.map((p) => (
+                <li key={p.text} className="border-b border-line">
+                  <Link
+                    href={`/solutions/${p.slug}`}
+                    className="group flex min-h-20 items-center justify-between gap-4 py-4 hover:bg-mist sm:px-3"
                   >
-                    {card.icon}
+                    <span>
+                      <span className="block text-lg font-bold text-ink sm:text-xl">{p.text}</span>
+                      <span className="mt-1 block text-[15px] font-medium text-brand-ink">
+                        {getSolution(p.slug)?.name}
+                      </span>
+                    </span>
+                    <ArrowRight
+                      size={20}
+                      aria-hidden="true"
+                      className="shrink-0 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:text-brand-ink"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 개선 전후 */}
+        <section id="before-after" className="bg-mist py-16 sm:py-24">
+          <div className="wrap">
+            <h2 className="h-section">지금 하는 업무를 더 편하게 바꿉니다.</h2>
+            <table className="mt-8 w-full table-fixed overflow-hidden rounded-xl bg-white text-left sm:mt-10">
+              <thead>
+                <tr className="text-[15px] sm:text-base">
+                  <th scope="col" className="w-[45%] border-b border-line px-4 py-4 font-semibold text-body sm:px-7">
+                    지금
+                  </th>
+                  <th scope="col" className="bg-ink px-4 py-4 font-semibold text-white sm:px-7">
+                    바뀐 뒤
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {beforeAfter.map(([before, after]) => (
+                  <tr key={before} className="align-top">
+                    <td className="border-b border-line px-4 py-5 text-[15px] leading-relaxed text-body sm:px-7 sm:text-lg">
+                      {before}
+                    </td>
+                    <td className="border-b border-line bg-brand-soft px-4 py-5 text-[15px] font-bold leading-relaxed text-ink sm:px-7 sm:text-lg">
+                      {after}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-4 text-[15px] text-body">적용되는 항목은 현재 업무 방식과 구축 범위에 따라 달라집니다.</p>
+          </div>
+        </section>
+
+        {/* 대표 솔루션 */}
+        <section id="solutions" className="bg-white py-16 sm:py-24">
+          <div className="wrap">
+            <h2 className="h-section max-w-2xl">우리 업무에 맞는 솔루션을 확인하세요.</h2>
+            <div className="mt-12 space-y-20 sm:mt-16 sm:space-y-28">
+              {SOLUTIONS.map((s, i) => (
+                <article key={s.slug} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                  <div className={i % 2 === 1 ? "lg:order-last" : undefined}>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-lg font-bold text-brand-ink">{s.name}</h3>
+                      <span className="tag">{s.stage}</span>
+                    </div>
+                    <p
+                      className="mt-3 text-2xl font-extrabold text-ink sm:text-[1.75rem]"
+                      style={{ lineHeight: 1.36, letterSpacing: "-0.025em" }}
+                    >
+                      {s.headline}
+                    </p>
+                    <dl className="mt-6 space-y-5 text-base leading-[1.7]">
+                      <div>
+                        <dt className="font-semibold text-ink">이런 곳에 맞습니다</dt>
+                        <dd className="mt-1 text-body">{s.fit.slice(0, 2).join(", ")}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold text-ink">제공 기능</dt>
+                        <dd className="mt-1 text-body">{s.features.map((f) => f.title).join(", ")}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                      <Link href={`/solutions/${s.slug}`} className="btn btn-line">
+                        {s.name} 자세히 보기
+                      </Link>
+                      <TrackedLink
+                        href={`/solutions/${s.slug}#contact`}
+                        event="consultation_click"
+                        params={{ segment: "business", service: s.slug, location: "home_solution" }}
+                        className="btn font-semibold text-brand-ink underline underline-offset-4 hover:text-ink"
+                      >
+                        이 서비스 상담하기
+                      </TrackedLink>
+                    </div>
                   </div>
-                  <div>
-                  <p
-                    className="text-sm font-semibold text-gray-900 mb-1"
-                    style={{ wordBreak: "keep-all" }}
-                  >
-                    {card.title}
-                  </p>
-                  <p
-                    className="text-[13px] text-gray-500"
-                    style={{ lineHeight: "1.65", wordBreak: "keep-all" }}
-                  >
-                    {card.desc}
-                  </p>
-                  </div>
+                  <SolutionVisual slug={s.slug} />
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 작동 예시와 구축 경험 (#cases: 카카오채널 메뉴에서 연결 중인 주소) */}
+        <section id="cases" className="bg-mist py-16 sm:py-24">
+          <div className="wrap">
+            <h2 className="h-section">실제 작동 예시와 업무 개선 경험</h2>
+            <p className="lead mt-4 max-w-2xl">
+              회원가입이나 개인정보 입력 없이 볼 수 있습니다. 시연 화면, 시범 운영 제품, 업무 개선 경험을 구분해
+              표시했습니다.
+            </p>
+
+            <div className="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+              <article className="flex flex-col rounded-xl bg-white p-5 sm:p-7">
+                <span className="tag self-start">시연 화면 · 가상 데이터</span>
+                <h3 className="mt-3 text-xl font-bold text-ink sm:text-2xl">접수부터 주간 마감까지, 직접 눌러 보세요</h3>
+                <p className="mt-2 text-base leading-[1.7] text-body">
+                  접수 현황, 시리얼번호 이력, 고객 안내, 주간 마감이 이어지는 흐름을 예시 데이터로 확인할 수 있습니다.
+                </p>
+                <ScreenFigure
+                  screen={SCREENS.flowDashboard}
+                  sizes="(min-width: 1024px) 600px, 100vw"
+                  showCaption={false}
+                  className="mt-5 lg:mb-6"
+                />
+                <TrackedLink
+                  href="/demo/service-flow.html"
+                  event="demo_view"
+                  params={{ segment: "business", service: "workflow", location: "home_cases" }}
+                  className="btn btn-primary mt-5 self-stretch sm:self-start lg:mt-auto"
+                >
+                  시연 화면 열기
+                </TrackedLink>
+              </article>
+
+              <article className="flex flex-col rounded-xl bg-white p-5 sm:p-7">
+                <span className="tag self-start">시범 운영 제품 · 가상 데이터</span>
+                <h3 className="mt-3 text-xl font-bold text-ink sm:text-2xl">알바노트 출퇴근 화면</h3>
+                <p className="mt-2 text-base leading-[1.7] text-body">
+                  직원은 QR을 찍고 버튼을 누르면 됩니다. 사장님 화면은 서비스 소개에서 볼 수 있습니다.
+                </p>
+                <ScreenFigure
+                  screen={SCREENS.albaWorker}
+                  sizes="260px"
+                  showCaption={false}
+                  className="mx-auto mt-5 w-full max-w-60 lg:mb-6 lg:max-w-56"
+                />
+                <TrackedLink
+                  href="/solutions/store#screens"
+                  event="demo_view"
+                  params={{ segment: "business", service: "store", location: "home_cases" }}
+                  className="btn btn-line mt-5 lg:mt-auto"
+                >
+                  사장님 화면까지 보기
+                </TrackedLink>
+              </article>
+            </div>
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              {improvementCases.map((c) => (
+                <article key={c.title} className="rounded-xl bg-white p-5 sm:p-7">
+                  <span className="tag">업무 개선 경험</span>
+                  <h3 className="mt-3 text-xl font-bold text-ink">{c.title}</h3>
+                  <dl className="mt-4 space-y-3 text-base leading-[1.7] text-body">
+                    <div>
+                      <dt className="font-semibold text-ink">문제</dt>
+                      <dd>{c.problem}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-ink">개선 방법</dt>
+                      <dd>{c.approach}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-ink">달라진 점</dt>
+                      <dd>{c.result}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+            <p className="mt-5 text-[15px] text-body">고객사 도입 사례는 공개 동의를 받은 경우에만 소개합니다.</p>
+          </div>
+        </section>
+
+        {/* 차별점 */}
+        <section id="why" className="bg-white py-16 sm:py-24">
+          <div className="wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <h2 className="h-section">실제 업무를 이해하고, 현장에 맞게 개선합니다.</h2>
+            <dl className="border-t border-line">
+              {strengths.map((s) => (
+                <div key={s.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                  <dt className="text-lg font-bold text-ink">{s.title}</dt>
+                  <dd className="text-base leading-[1.7] text-body">{s.desc}</dd>
                 </div>
               ))}
-            </motion.div>
+            </dl>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ─── 고객 문제 ─── */}
-      <section id="problems" className="py-20 sm:py-24" style={{ backgroundColor: "#F8F9FA" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="mb-10 max-w-2xl">
-              <h2
-                className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4"
-                style={TITLE_STYLE}
-              >
-                현장에서는 이런 문제로 업무가 멈춥니다.
+        {/* 도입 과정과 비용 (#process: 카카오채널 메뉴의 대체 연결 주소) */}
+        <section id="process" className="bg-mist py-16 sm:py-24">
+          <div className="wrap">
+            <h2 className="h-section">상담부터 사용 안내까지 네 단계로 진행합니다.</h2>
+            <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+              {processSteps.map((s, i) => (
+                <li key={s.title} className="border-t-2 border-ink pt-4">
+                  <span className="text-[15px] font-semibold text-brand-ink">{i + 1}단계</span>
+                  <h3 className="mt-1 text-xl font-bold text-ink">{s.title}</h3>
+                  <p className="mt-2 text-base leading-[1.7] text-body">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div id="pricing" className="mt-14 rounded-xl bg-white p-6 sm:mt-20 sm:p-10">
+              <h2 className="text-2xl font-extrabold text-ink sm:text-3xl" style={{ letterSpacing: "-0.03em" }}>
+                비용은 업무 범위를 확인한 뒤 안내합니다.
               </h2>
-              <p className="text-gray-500 max-w-xl text-sm" style={BODY_STYLE}>
-                툴을 하나 더 늘리기보다, 지금의 업무 흐름을 연결하는 구조가 먼저 필요합니다.
+              <p className="lead mt-3 max-w-2xl">
+                같은 업무라도 인원과 자료에 따라 작업량이 달라집니다. 상담에서 범위를 먼저 정리하고, 견적에 포함되는
+                것과 별도인 것을 나눠 알려 드립니다.
               </p>
-            </div>
-          </FadeIn>
-
-          <div className="grid sm:grid-cols-2 gap-5">
-            {problemCards.map((item, i) => (
-              <FadeIn key={i} delay={i * 0.08}>
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 h-full flex flex-col hover:shadow-md transition-all duration-300">
-                  <div
-                    className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                    style={{ backgroundColor: `${PRIMARY}15`, color: PRIMARY }}
-                  >
-                    {item.icon}
-                  </div>
-                  <h3
-                    className="text-base font-bold text-gray-900 mb-2"
-                    style={{ wordBreak: "keep-all" }}
-                  >
-                    {item.title}
-                  </h3>
-                  <p
-                    className="text-sm text-gray-600"
-                    style={BODY_STYLE}
-                  >
-                    {item.desc}
-                  </p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 솔루션 ─── */}
-      <section id="solutions" className="py-20 sm:py-24 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="mb-10 max-w-2xl">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase mb-3"
-                style={{ color: PRIMARY }}
-              >
-                Solutions
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900" style={TITLE_STYLE}>
-                업무를 더 잘게 나누기보다,
-                <br />
-                한 번에 이어지도록 설계합니다.
-              </h2>
-            </div>
-          </FadeIn>
-
-          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {solutionCards.map((svc, i) => (
-              <FadeIn key={i} delay={i * 0.08}>
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-md hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
-                  <div
-                    className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                    style={{ backgroundColor: `${PRIMARY}15`, color: PRIMARY }}
-                  >
-                    {svc.icon}
-                  </div>
-                  <span
-                    className="text-xs font-semibold tracking-widest uppercase mb-1.5"
-                    style={{ color: PRIMARY }}
-                  >
-                    {svc.tag}
-                  </span>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{svc.title}</h3>
-                  <p
-                    className="text-sm text-gray-600 flex-1"
-                    style={BODY_STYLE}
-                  >
-                    {svc.desc}
-                  </p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 구축 사례 ─── */}
-      <section id="cases" className="py-20 sm:py-24" style={{ backgroundColor: "#F8F9FA" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="mb-10 max-w-2xl">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase mb-3"
-                style={{ color: PRIMARY }}
-              >
-                Cases
-              </p>
-              <h2
-                className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4"
-                style={TITLE_STYLE}
-              >
-                현장의 흐름을 이해해 만든 구축 사례
-              </h2>
-              <p className="text-gray-500 max-w-xl text-sm" style={BODY_STYLE}>
-                업무를 단순히 디지털로 옮기지 않고, 담당자가 실제로 사용하는 흐름에 맞춰 설계합니다.
-              </p>
-            </div>
-          </FadeIn>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {caseStudies.map((item, i) => {
-              const steps = [
-                { label: item.problemLabel, text: item.problem },
-                { label: item.approachLabel, text: item.approach },
-                { label: item.valueLabel, text: item.value },
-              ];
-              return (
-                <FadeIn key={i} delay={i * 0.1}>
-                  <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-7 h-full flex flex-col">
-                    <h3
-                      className="text-lg font-bold text-gray-900 mb-5"
-                      style={{ wordBreak: "keep-all" }}
-                    >
-                      {item.title}
-                    </h3>
-                    <ol className="flex-1">
-                      {steps.map((s, j) => (
-                        <li key={j} className="relative flex gap-4 pb-5 last:pb-0">
-                          {j < steps.length - 1 && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute left-[13px] top-7 bottom-0 w-px bg-gray-200"
-                            />
-                          )}
-                          <span
-                            aria-hidden="true"
-                            className="relative z-10 shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
-                            style={{ backgroundColor: `${PRIMARY}18`, color: PRIMARY }}
-                          >
-                            {j + 1}
-                          </span>
-                          <div
-                            className={j === 2 ? "flex-1 rounded-xl px-4 py-3 -mt-1" : "flex-1"}
-                            style={j === 2 ? { backgroundColor: `${PRIMARY}0D` } : undefined}
-                          >
-                            <p
-                              className="text-xs font-semibold tracking-widest mb-1"
-                              style={{ color: PRIMARY }}
-                            >
-                              {s.label}
-                            </p>
-                            <p className="text-sm text-gray-600" style={BODY_STYLE}>
-                              {s.text}
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </FadeIn>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 도입 절차 ─── */}
-      <section id="process" className="py-20 sm:py-24 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="mb-10 max-w-2xl">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase mb-3"
-                style={{ color: PRIMARY }}
-              >
-                Process
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900" style={TITLE_STYLE}>
-                우리 회사 업무에 맞게, 이렇게 시작합니다.
-              </h2>
-            </div>
-          </FadeIn>
-
-          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {processSteps.map((item, i) => (
-              <FadeIn key={i} delay={i * 0.1}>
-                <div className="relative bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-md hover:-translate-y-1 transition-all duration-300 h-full">
-                  <div className="absolute top-5 right-5 text-3xl font-black text-gray-200 select-none">
-                    {item.step}
-                  </div>
-                  {i < processSteps.length - 1 && (
-                    <ChevronRight
-                      aria-hidden="true"
-                      size={18}
-                      className="hidden md:block absolute top-1/2 -right-[21px] -translate-y-1/2 text-gray-300"
-                    />
-                  )}
-                  <div
-                    className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                    style={{ backgroundColor: `${PRIMARY}15`, color: PRIMARY }}
-                  >
-                    {item.icon}
-                  </div>
-                  <h3 className="text-base font-bold text-gray-900 mb-2">{item.title}</h3>
-                  <p
-                    className="text-sm text-gray-600"
-                    style={BODY_STYLE}
-                  >
-                    {item.desc}
-                  </p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── OZ.K Lab 소개 ─── */}
-      <section id="about" className="py-16 sm:py-20" style={{ backgroundColor: "#F8F9FA" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="max-w-2xl mx-auto text-center">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase mb-3"
-                style={{ color: PRIMARY }}
-              >
-                About OZ.K Lab
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-5" style={TITLE_STYLE}>
-                현장을 이해하고,
-                <br />
-                바로 쓰이는 시스템을 만듭니다.
-              </h2>
-              <div
-                className="text-base text-gray-600 max-w-xl mx-auto space-y-4"
-                style={BODY_STYLE}
-              >
-                <p>
-                  오즈케이랩(OZ.K Lab)은 작은 조직과 현장 실무자가 실제로 겪는 업무 문제를 이해하고,
-                  고객관리, 업무흐름, 보고와 운영 데이터를 더 쉽게{" "}
-                  <span className="whitespace-nowrap">연결하는 디지털 시스템을 설계합니다.</span>
-                </p>
-                <p>
-                  복잡한 기능을 늘리기보다, 지금의 업무가 더 빠르고 정확하게{" "}
-                  <span className="whitespace-nowrap">이어지는 구조를 만드는 데 집중합니다.</span>
-                </p>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* ─── 운영 서비스 ─── */}
-      <section id="services" className="py-16 sm:py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="mb-10 max-w-2xl">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase mb-3"
-                style={{ color: PRIMARY }}
-              >
-                Services
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900" style={TITLE_STYLE}>
-                OZ.K Lab이 운영하는 서비스
-              </h2>
-            </div>
-          </FadeIn>
-
-          <FadeIn delay={0.1}>
-            <div className="max-w-xl">
-              <div className="border border-gray-100 rounded-2xl p-6 sm:p-7 flex items-center gap-5">
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: `${PRIMARY}15`, color: PRIMARY }}
-                >
-                  <GraduationCap size={24} />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-base font-bold text-gray-900 mb-1.5">꿈따라</h3>
-                  <p className="text-sm text-gray-600 mb-3" style={BODY_STYLE}>
-                    자녀와 부모가 함께 직업을 탐색하고, 진로 대화를 시작할 수 있도록 돕는 진로탐색 서비스입니다.
-                  </p>
-                  <a
-                    href="https://꿈따라.kr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 py-3 text-sm font-semibold hover:gap-2 transition-all duration-200"
-                    style={{ color: PRIMARY }}
-                  >
-                    꿈따라 보러가기 <ArrowRight size={14} />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      <FaqSection />
-
-      {/* ─── 상담 신청 ─── */}
-      <section id="contact" className="py-16 sm:py-20" style={{ backgroundColor: "#111827" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn>
-            <div className="max-w-xl mx-auto text-center">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase mb-3"
-                style={{ color: PRIMARY }}
-              >
-                Contact
-              </p>
-              <h2
-                className="text-2xl sm:text-3xl font-bold text-white mb-6 max-w-sm mx-auto"
-                style={{
-                  lineHeight: "1.35",
-                  letterSpacing: "-0.01em",
-                  wordBreak: "keep-all",
-                  textWrap: "balance",
-                }}
-              >
-                우리 회사의 업무 흐름을
-                <br />
-                어디부터 정리하면 좋을지
-                <br />
-                함께 살펴보겠습니다.
-              </h2>
-              <p
-                className="text-gray-300 mb-8 text-sm sm:text-base"
-                style={{ lineHeight: "1.9", wordBreak: "keep-all" }}
-              >
-                고객관리, A/S·QC, 업무일지, 보고 자동화처럼 반복되는 업무가 있다면{" "}
-                <span className="whitespace-nowrap">현재 사용 중인 방식부터 알려주세요.</span>
-              </p>
-              <div className="flex flex-col items-center gap-4">
-                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                  <a
-                    href={KAKAO_CHANNEL_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="카카오톡 채널에서 OZ.K Lab 상담 시작하기 (새 창 열림)"
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-semibold text-[#111827] text-base transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E85D30]"
-                    style={{ backgroundColor: PRIMARY }}
-                  >
-                    <MessageCircle size={15} />
-                    카카오톡 상담 시작
-                  </a>
-                  <a
-                    href={CONTACT_MAILTO}
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-semibold text-white border border-white/30 hover:border-white/60 hover:bg-white/10 transition-all text-base"
-                  >
-                    <Mail size={15} />
-                    상담 문의하기
-                  </a>
-                </div>
-                <a
-                  href={CONTACT_MAILTO}
-                  className="inline-block py-3 text-sm font-semibold hover:underline transition-colors"
-                  style={{ color: PRIMARY }}
-                >
-                  contact@ozklab.com
-                </a>
-                <p
-                  className="flex items-start justify-center gap-2 text-[13px] text-gray-300 max-w-sm"
-                  style={{ lineHeight: "1.7", wordBreak: "keep-all" }}
-                >
-                  <Clock size={14} aria-hidden="true" className="mt-1 shrink-0" />
-                  {RESPONSE_INFO}
-                </p>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* ─── Footer ─── */}
-      <footer className="py-12 pb-28 md:pb-12 border-t border-gray-100 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between gap-8">
-            <div className="max-w-[280px]">
-              <div className="font-bold text-lg text-gray-900 mb-2.5">
-                OZ.K <span style={{ color: PRIMARY }}>Lab</span>
-              </div>
-              <p
-                className="text-sm text-gray-500"
-                style={{ lineHeight: "1.75", wordBreak: "keep-all" }}
-              >
-                OZ.K Lab은 현장에 맞는 CRM, A/S·QC,{" "}
-                <span className="whitespace-nowrap">업무자동화 시스템을 설계·구축합니다.</span>
-              </p>
-            </div>
-
-            <div className="text-sm">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">
-                문의 안내
-              </p>
-              <p
-                className="text-xs text-gray-500 max-w-[260px] mb-6"
-                style={{ lineHeight: "1.7", wordBreak: "keep-all" }}
-              >
-                {RESPONSE_INFO}
-              </p>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">
-                서비스
-              </p>
-              <div className="space-y-3">
+              <div className="mt-8 grid gap-8 sm:grid-cols-2">
                 <div>
-                  <a
-                    href="https://꿈따라.kr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block py-3 font-medium text-gray-700 hover:text-gray-900 transition-colors"
-                  >
-                    꿈따라
-                  </a>
-                  <p className="text-xs text-gray-500 mt-0.5">자녀 진로탐색 서비스</p>
+                  <h3 className="text-lg font-bold text-ink">견적을 정하는 기준</h3>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-[1.7] text-body marker:text-brand">
+                    {costFactors.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-ink">상담 전에 있으면 좋은 자료</h3>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-[1.7] text-body marker:text-brand">
+                    {preparations.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
           </div>
+        </section>
 
-          <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <p className="text-xs text-gray-500 whitespace-nowrap">
-              © 오즈케이랩(OZ.K Lab). All rights reserved.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5">
-              <Link
-                href="/terms"
-                className="inline-block py-3 text-xs text-gray-500 hover:underline transition-colors"
-              >
-                이용약관
-              </Link>
-              <Link
-                href="/privacy"
-                className="inline-block py-3 text-xs font-semibold text-gray-700 hover:underline transition-colors"
-              >
-                개인정보 처리방침
-              </Link>
-              <a
-                href="mailto:contact@ozklab.com"
-                className="inline-block py-3 text-xs text-gray-500 hover:underline transition-colors"
-              >
-                contact@ozklab.com
-              </a>
+        {/* 회사 소개와 두 사업 영역 */}
+        <section id="about" className="bg-white py-16 sm:py-24">
+          <div className="wrap">
+            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+              <div>
+                <p className="text-lg font-bold text-brand-ink">허황된 꿈도 꿈이다.</p>
+                <h2 className="h-section mt-2">OZ.K Lab은 이런 회사입니다.</h2>
+              </div>
+              <div className="lead space-y-4">
+                <p>
+                  오즈케이랩(OZ.K Lab)은 중소기업과 소규모 사업장의 불편한 반복 업무를 실제 사용할 수 있는 시스템으로
+                  개선하는 업무 자동화 전문기업입니다.
+                </p>
+                <p>
+                  현장에서 “이것만 되면 좋겠다”고 말하던 일을 작은 것부터 만들어 갑니다. 같은 마음으로 아이들이 꿈을
+                  찾아가는 교육 사업도 함께 운영합니다.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-12 grid overflow-hidden rounded-xl border border-line md:grid-cols-2">
+              <div className="p-6 sm:p-8">
+                <h3 className="text-xl font-bold text-ink">
+                  <span lang="en">Business Solutions</span>
+                </h3>
+                <p className="mt-2 text-base leading-[1.7] text-body">
+                  기업과 매장의 업무 자동화. 고객관리, 업무관리, 직원 출퇴근, 보고서 작성을 개선합니다.
+                </p>
+                <a href="#solutions" className="btn btn-line mt-5">
+                  업무 자동화 솔루션 보기
+                </a>
+              </div>
+              <div id="services" className="border-t border-line bg-mist p-6 sm:p-8 md:border-l md:border-t-0">
+                <h3 className="text-xl font-bold text-ink">
+                  <span lang="en">XR &amp; Education</span>
+                </h3>
+                <p className="mt-2 text-base leading-[1.7] text-body">
+                  꿈따라 XR 직업체험. 학교와 교육기관을 위한 사업 영역이며, 문의 창구를 따로 운영합니다.
+                </p>
+                <Link href="/xr-education" className="btn btn-line mt-5">
+                  꿈따라 XR 알아보기
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </footer>
+        </section>
 
-      <MobileStickyCta onClick={() => setShowDiagnosisIntro(true)} />
+        {/* FAQ */}
+        <section id="faq" className="border-t border-line bg-white py-16 sm:py-24">
+          <div className="wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <h2 className="h-section">상담 전에 자주 묻는 질문</h2>
+            <FaqList items={faqItems} />
+          </div>
+        </section>
 
-      <DiagnosisIntroModal
-        open={showDiagnosisIntro}
-        onClose={() => setShowDiagnosisIntro(false)}
-      />
-    </main>
-    </MotionConfig>
+        <ContactSection
+          segment="business"
+          title="지금 가장 번거로운 업무가 무엇인가요?"
+          description="사용하고 계신 업무 방식과 불편한 부분을 알려주세요. 어떤 부분부터 개선할 수 있는지 함께 확인하겠습니다."
+        />
+      </main>
+
+      <SiteFooter />
+      <MobileCta label="업무 자동화 상담" segment="business" />
+    </>
   );
 }
