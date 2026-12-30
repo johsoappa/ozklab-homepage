@@ -26,22 +26,6 @@ const beforeAfter = [
   ["전화와 메신저로 진행 상황 확인", "화면에서 상태와 담당자를 바로 확인"],
 ];
 
-const improvementCases = [
-  {
-    title: "A/S·리퍼 업무일지 자동화",
-    problem: "서비스 처리 대장을 매일 손으로 분류해 업무일지를 작성해야 했습니다.",
-    approach:
-      "원본 데이터를 붙여넣으면 리퍼와 A/S를 분류하고, 시리얼번호 기준 집계와 담당자별 업무일지를 만들도록 구성했습니다.",
-    result: "반복 집계를 줄이고 팀원이 같은 기준으로 오늘의 업무를 공유합니다.",
-  },
-  {
-    title: "A/S·QC 통합 운영관리 구조 설계",
-    problem: "접수, 작업, 부품, 비용 안내, 장비 이력이 여러 자료와 담당자에게 나뉘어 있었습니다.",
-    approach: "시리얼번호로 이전 이력을 조회하고 접수부터 보고까지 하나로 잇는 운영 구조를 설계했습니다.",
-    result: "담당자가 바뀌어도 누적 이력을 보고 같은 기준으로 업무를 이어가도록 했습니다.",
-  },
-];
-
 const strengths = [
   { title: "업무 흐름부터 봅니다", desc: "기능 목록보다 지금 일이 어떤 순서로 움직이는지 먼저 확인합니다." },
   { title: "쓰던 환경에서 시작합니다", desc: "엑셀과 구글시트를 살펴보고, 그대로 둘 것과 바꿀 것을 나눕니다." },
@@ -322,13 +306,12 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 작동 예시와 구축 경험 (#cases: 카카오채널 메뉴에서 연결 중인 주소) */}
+        {/* 작동 예시 (#cases: 카카오채널 메뉴에서 연결 중인 주소) */}
         <section id="cases" className="bg-mist py-16 sm:py-24">
           <div className="wrap">
-            <h2 className="h-section">실제 작동 예시와 업무 개선 경험</h2>
+            <h2 className="h-section">실제 작동 예시를 확인하세요.</h2>
             <p className="lead mt-4 max-w-2xl">
-              회원가입이나 개인정보 입력 없이 볼 수 있습니다. 시연 화면, 시범 운영 제품, 업무 개선 경험을 구분해
-              표시했습니다.
+              회원가입이나 개인정보 입력 없이 볼 수 있습니다. 화면의 이름과 숫자는 모두 가상 데이터입니다.
             </p>
 
             <div className="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
@@ -375,29 +358,6 @@ export default function Home() {
                   사장님 화면까지 보기
                 </TrackedLink>
               </article>
-            </div>
-
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              {improvementCases.map((c) => (
-                <article key={c.title} className="rounded-xl bg-white p-5 sm:p-7">
-                  <span className="tag">업무 개선 경험</span>
-                  <h3 className="mt-3 text-xl font-bold text-ink">{c.title}</h3>
-                  <dl className="mt-4 space-y-3 text-base leading-[1.7] text-body">
-                    <div>
-                      <dt className="font-semibold text-ink">문제</dt>
-                      <dd>{c.problem}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-ink">개선 방법</dt>
-                      <dd>{c.approach}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-ink">달라진 점</dt>
-                      <dd>{c.result}</dd>
-                    </div>
-                  </dl>
-                </article>
-              ))}
             </div>
             <p className="mt-5 text-[15px] text-body">고객사 도입 사례는 공개 동의를 받은 경우에만 소개합니다.</p>
           </div>

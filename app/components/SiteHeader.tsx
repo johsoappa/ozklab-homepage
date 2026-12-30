@@ -9,7 +9,7 @@ import TrackedLink from "./TrackedLink";
 const NAV = [
   { href: "/solutions/workflow", label: "업무 자동화" },
   { href: "/solutions/store", label: "매장 운영 솔루션" },
-  { href: "/#cases", label: "구축 사례·시연" },
+  { href: "/#cases", label: "작동 예시" },
   { href: "/#process", label: "도입 안내" },
   { href: "/#about", label: "회사 소개" },
 ];
