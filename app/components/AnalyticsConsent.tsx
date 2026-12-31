@@ -76,12 +76,14 @@ export default function AnalyticsConsent({ gaId, policyVersion, transfer }: Anal
     if (reopened || view !== "choice") titleRef.current?.focus();
   }, [reopened, view]);
 
-  /* 안내 높이만큼 하단 상담 버튼과 페이지 끝을 밀어 서로 가리지 않게 한다. */
+  /* 안내 높이만큼 하단 상담 버튼과 페이지 끝을 밀어 서로 가리지 않게 한다. 높이는 내림해 둘 사이가 벌어지지 않게 한다. */
   useEffect(() => {
     const panel = panelRef.current;
     if (!open || !panel) return;
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => root.style.setProperty("--consent-h", `${panel.offsetHeight}px`));
+    const observer = new ResizeObserver(() =>
+      root.style.setProperty("--consent-h", `${Math.floor(panel.getBoundingClientRect().height)}px`),
+    );
     observer.observe(panel);
     return () => {
       observer.disconnect();
