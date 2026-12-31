@@ -174,7 +174,7 @@ export default function ConsultForm({
               onClick={() => {
                 setStatus({
                   tone: "ok",
-                  text: `메일 앱에 상담 내용을 채웠습니다. 보내기를 누르셔야 접수됩니다. 앱이 열리지 않으면 ${copy.email}로 보내 주세요.`,
+                  text: `메일 앱에 상담 내용을 채웠습니다. 보내기를 누르셔야 접수됩니다. 앱이 열리지 않으면 ${copy.email}으로 보내 주세요.`,
                 });
                 track("email_consultation_click", { segment, service, location: "form" });
               }}
@@ -190,7 +190,7 @@ export default function ConsultForm({
               onClick={() => {
                 setStatus({
                   tone: "ok",
-                  text: `메일 앱에 문의 내용을 채웠습니다. 보내기를 누르셔야 접수됩니다. 앱이 열리지 않으면 ${copy.email}로 보내 주세요.`,
+                  text: `메일 앱에 문의 내용을 채웠습니다. 보내기를 누르셔야 접수됩니다. 앱이 열리지 않으면 ${copy.email}으로 보내 주세요.`,
                 });
                 track("email_consultation_click", { segment, service, location: "form" });
               }}
@@ -200,7 +200,7 @@ export default function ConsultForm({
             </a>
             <button
               type="button"
-              onClick={() => runCopy(`문의 내용을 복사했습니다. ${copy.email}로 보내는 메일에 붙여넣어 주세요. 보내셔야 접수됩니다.`)}
+              onClick={() => runCopy(`문의 내용을 복사했습니다. ${copy.email}으로 보내는 메일에 붙여넣어 주세요. 보내셔야 접수됩니다.`)}
               className="btn btn-line"
             >
               문의 내용 복사
