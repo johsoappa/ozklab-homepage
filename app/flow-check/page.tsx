@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -12,7 +12,6 @@ import {
   MessageCircle,
   RefreshCw,
   ShieldCheck,
-  Clock,
   AlertCircle,
   ListChecks,
   Users2,
@@ -22,6 +21,7 @@ import {
   QUESTIONS,
   TOTAL_QUESTIONS,
   KAKAO_CHANNEL_URL,
+  RESULT_NOTICE,
   runDiagnosis,
   getAnswerLabels,
   getSelectedMissedLabels,
@@ -30,6 +30,7 @@ import {
   type QuestionDef,
   type ScoreTier,
 } from "./logic";
+import AnalyticsSettingsButton from "../components/AnalyticsSettingsButton";
 import { track } from "../lib/track";
 
 const PRIMARY = "#E85D30";
@@ -116,13 +117,16 @@ function BrandFooter() {
         <p className="text-sm font-bold text-gray-700 mb-1">
           OZ.K <span style={{ color: "#B9411B" }}>Lab</span>
         </p>
-        <p className="text-xs text-gray-500 mb-3">중소기업·매장 업무 자동화</p>
-        <Link
-          href="/"
-          className="text-xs text-gray-500 hover:text-gray-600 transition-colors underline-offset-2 hover:underline"
-        >
-          홈으로 돌아가기
-        </Link>
+        <p className="text-xs text-gray-500">중소기업·매장 업무 자동화</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 text-xs text-gray-500">
+          <Link href="/" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">
+            홈으로 돌아가기
+          </Link>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">
+            개인정보 처리방침
+          </Link>
+          <AnalyticsSettingsButton className="inline-flex min-h-11 items-center underline-offset-2 hover:underline" />
+        </div>
       </div>
     </footer>
   );
@@ -167,8 +171,15 @@ export default function FlowCheckPage() {
   const [error, setError] = useState<string | null>(null);
   const [showConsultant, setShowConsultant] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const recorded = useRef({ diagnosis_start: false, diagnosis_complete: false });
 
   const question = QUESTIONS[qIndex];
+
+  /* 이전 화면을 오가도 진단 한 번에 시작과 완료를 1회씩만 남긴다. 다시 진단하면 새로 센다. */
+  function recordOnce(event: "diagnosis_start" | "diagnosis_complete") {
+    if (recorded.current[event]) return;
+    recorded.current[event] = track(event, { segment: "business" });
+  }
 
   function showToast(message: string) {
     setToast(message);
@@ -209,7 +220,7 @@ export default function FlowCheckPage() {
     if (qIndex < QUESTIONS.length - 1) {
       setQIndex((i) => i + 1);
     } else {
-      track("diagnosis_complete", { segment: "business" });
+      recordOnce("diagnosis_complete");
       setStep("result");
     }
   }
@@ -228,6 +239,7 @@ export default function FlowCheckPage() {
     setQIndex(0);
     setError(null);
     setShowConsultant(false);
+    recorded.current = { diagnosis_start: false, diagnosis_complete: false };
     setStep("intro");
   }
 
@@ -285,7 +297,7 @@ export default function FlowCheckPage() {
               {[
                 "개인정보·실제 고객 데이터 입력 없이 진행",
                 "응답 기반의 참고용 진단 결과",
-                "결과 확인 후 무료 15분 상담 가능",
+                "진단 후 원하시면 15분 무료 상담을 신청할 수 있습니다.",
               ].map((point) => (
                 <div key={point} className="flex items-start gap-2.5">
                   <ShieldCheck size={16} style={{ color: PRIMARY, flexShrink: 0, marginTop: "2px" }} />
@@ -299,7 +311,7 @@ export default function FlowCheckPage() {
             <button
               type="button"
               onClick={() => {
-                track("diagnosis_start", { segment: "business" });
+                recordOnce("diagnosis_start");
                 setStep("quiz");
               }}
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-[#111827] text-base transition-opacity hover:opacity-90"
@@ -395,6 +407,9 @@ export default function FlowCheckPage() {
               <p className="text-sm sm:text-base text-gray-600" style={BODY_STYLE}>
                 {diagnosis.recommendation.body}
               </p>
+              <p className="mt-4 pt-4 border-t border-gray-100 text-sm text-gray-500" style={BODY_STYLE}>
+                {RESULT_NOTICE}
+              </p>
             </div>
 
             {/* 업무 운영 부담도 — 추천 단계를 뒷받침하는 참고 지표 */}
@@ -408,7 +423,7 @@ export default function FlowCheckPage() {
                   aria-label={`업무 운영 부담도 ${diagnosis.breakdown.total}점, 100점 만점 중 ${diagnosis.label.grade}`}
                 >
                   {diagnosis.breakdown.total}
-                  <span className="text-base font-bold text-gray-300">/100</span>
+                  <span className="text-base font-bold text-gray-500">/100</span>
                 </div>
               </div>
               <span
@@ -435,40 +450,26 @@ export default function FlowCheckPage() {
                 </ul>
               </div>
 
-              {/* 절감 시간 */}
+              {/* 1차 적용 범위 */}
               <div className="bg-white border border-gray-100 rounded-2xl p-6">
                 <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
-                  예상 절감 시간
+                  추천 1차 적용 범위
                 </p>
-                <div className="flex items-center gap-2 mb-2">
-                  <Clock size={18} style={{ color: PRIMARY }} />
-                  <span className="text-lg font-bold text-gray-900">{diagnosis.timeSaving}</span>
-                </div>
-                <p className="text-xs text-gray-500" style={{ lineHeight: "1.7" }}>
-                  위 결과는 입력한 응답을 기준으로 한 참고용 예상치입니다. 실제 절감 효과와 구축 범위는 업무 흐름 확인 후 달라질 수 있습니다.
-                </p>
+                <ul className="space-y-2">
+                  {diagnosis.firstPhaseScope.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm text-gray-700" style={BODY_STYLE}>
+                      <CheckCircle2 size={15} style={{ color: PRIMARY, flexShrink: 0, marginTop: "5px" }} />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
-            {/* 1차 적용 범위 */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-7 mb-5">
-              <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
-                추천 1차 적용 범위
-              </p>
-              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
-                {diagnosis.firstPhaseScope.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-gray-700" style={BODY_STYLE}>
-                    <CheckCircle2 size={15} style={{ color: PRIMARY, flexShrink: 0, marginTop: "2px" }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* 무료 15분 확인 내용 */}
+            {/* 상담에서 확인할 내용 */}
             <div className="rounded-2xl p-6 sm:p-7 mb-8" style={{ backgroundColor: "#F8F9FA" }}>
               <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
-                무료 15분에서 확인할 내용
+                15분 무료 상담에서 함께 확인할 내용
               </p>
               <ul className="space-y-2">
                 {diagnosis.consultationChecklist.map((item, i) => (
@@ -487,16 +488,21 @@ export default function FlowCheckPage() {
 
             {/* 액션 버튼 */}
             <div className="flex flex-col gap-3">
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div>
                 <button
                   type="button"
                   onClick={handleKakaoStart}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#111827] text-sm transition-opacity hover:opacity-90"
+                  aria-describedby="kakao-note"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#111827] text-sm transition-opacity hover:opacity-90"
                   style={{ backgroundColor: PRIMARY }}
                 >
                   <MessageCircle size={16} />
-                  내 결과로 15분 확인하기 · 카카오톡 상담 시작
+                  카카오톡으로 15분 무료 상담 문의하기
+                  <span className="sr-only"> (새 창 열림)</span>
                 </button>
+                <p id="kakao-note" className="mt-2 text-center text-sm text-gray-500" style={BODY_STYLE}>
+                  카카오톡에 요약을 붙여넣고 직접 보내야 문의가 접수됩니다.
+                </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
@@ -563,7 +569,7 @@ export default function FlowCheckPage() {
               className="text-xs text-gray-500 rounded-xl p-3.5 mb-5"
               style={{ backgroundColor: "#F8F9FA", lineHeight: "1.7" }}
             >
-              데모용 상담자 요약입니다. 현재 브라우저에서 입력한 값만 사용하며 서버에 저장되지 않습니다.
+              {RESULT_NOTICE} 이 요약은 현재 브라우저에서만 만들어지며 서버에 저장되지 않습니다.
             </div>
 
             <dl className="space-y-4 text-sm">
@@ -597,7 +603,7 @@ export default function FlowCheckPage() {
 
             <div className="mt-6 pt-5 border-t border-gray-100">
               <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: PRIMARY_TEXT }}>
-                무료 15분 상담 확인 질문
+                15분 무료 상담 확인 질문
               </p>
               <ol className="space-y-2 list-decimal list-inside">
                 {diagnosis.consultantQuestions.map((q) => (
@@ -616,7 +622,7 @@ export default function FlowCheckPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-gray-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg max-w-[90vw] text-center"
+          className="fixed bottom-[calc(1.5rem+var(--consent-h,0px))] left-1/2 -translate-x-1/2 z-[60] bg-gray-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg max-w-[90vw] text-center"
         >
           {toast}
         </div>

@@ -43,8 +43,8 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full">
-        {children}
         <GoogleAnalytics />
+        {children}
       </body>
     </html>
   );

@@ -335,19 +335,6 @@ export function getBottlenecks(answers: Answers): string[] {
   return result.slice(0, 3);
 }
 
-// ─── 예상 절감 시간 ───
-
-const TIME_SAVING: Record<string, string> = {
-  under1: "월 1~3시간",
-  "1-3": "월 3~6시간",
-  "3-6": "월 6~12시간",
-  "6+": "월 12시간 이상",
-};
-
-export function getTimeSavingRange(answers: Answers): string {
-  return TIME_SAVING[answers.weeklyHours?.[0] ?? ""] ?? "월 1~3시간";
-}
-
 // ─── 추천 1차 적용 범위 ───
 
 export const STARTER_SCOPE = [
@@ -379,7 +366,7 @@ export function getFirstPhaseScope(type: RecommendationType, answers: Answers): 
   return ["현재 업무 흐름 재확인", "자동화 우선순위 데이터 정리", "설계 진단을 통한 구축 범위 확정"];
 }
 
-// ─── 무료 15분에서 확인할 내용 (고객용, 결과 화면) ───
+// ─── 15분 무료 상담에서 함께 확인할 내용 (고객용, 결과 화면) ───
 
 export function getConsultationChecklist(type: RecommendationType): string[] {
   switch (type) {
@@ -387,7 +374,7 @@ export function getConsultationChecklist(type: RecommendationType): string[] {
       return [
         "현재 엑셀·구글시트 구조로 Starter 적용이 가능한 범위",
         "우선 정리할 접수·이력·보고 흐름",
-        "도입 후 예상 절감 시간 재확인",
+        "가장 자주 반복하는 업무와 먼저 줄일 수 있는 단계",
       ];
     case "custom":
       return [
@@ -410,7 +397,7 @@ export function getConsultationChecklist(type: RecommendationType): string[] {
   }
 }
 
-// ─── 상담자용 요약 — 무료 15분 상담 확인 질문 (동적 3개) ───
+// ─── 상담자용 요약 — 15분 무료 상담 확인 질문 (동적 3개) ───
 
 const TOOL_LABELS: Record<string, string> = {
   noTool: "별도 관리 도구 없음(전화·카카오톡·기억 의존)",
@@ -472,6 +459,10 @@ export function getConsultantQuestions(answers: Answers): string[] {
 
 // ─── 결과 요약 (클립보드 복사용 — 개인 연락처 미포함) ───
 
+/** 결과 화면, 상담자용 미리보기, 복사문에 같은 문장을 쓴다. */
+export const RESULT_NOTICE =
+  "입력하신 답변을 바탕으로 정리한 참고용 결과입니다. 실제 개선 범위와 비용은 업무 흐름을 확인한 뒤 안내드립니다.";
+
 export function buildSummaryText(
   answers: Answers,
   breakdown: ScoreBreakdown,
@@ -479,7 +470,6 @@ export function buildSummaryText(
 ): string {
   const label = getScoreLabel(breakdown.total);
   const bottlenecks = getBottlenecks(answers).join(", ");
-  const timeSaving = getTimeSavingRange(answers);
   const scope = getFirstPhaseScope(recommendation.type, answers).join(", ");
 
   return [
@@ -487,9 +477,8 @@ export function buildSummaryText(
     `업무 운영 부담도: ${breakdown.total}점 · ${label.grade}`,
     `현재 추천 단계: ${recommendation.headline}`,
     `현재 가장 큰 병목: ${bottlenecks}`,
-    `예상 절감 시간: ${timeSaving}`,
     `추천 1차 적용 범위: ${scope}`,
-    "※ 위 결과는 입력한 응답을 기준으로 한 참고용 예상치이며, 실제 절감 효과와 구축 범위는 업무 흐름 확인 후 달라질 수 있습니다.",
+    `※ ${RESULT_NOTICE}`,
   ].join("\n");
 }
 
@@ -500,7 +489,6 @@ export type DiagnosisResult = {
   label: { grade: string; tier: ScoreTier };
   recommendation: RecommendationResult;
   bottlenecks: string[];
-  timeSaving: string;
   firstPhaseScope: string[];
   consultationChecklist: string[];
   consultantQuestions: string[];
@@ -512,7 +500,6 @@ export function runDiagnosis(answers: Answers): DiagnosisResult {
   const label = getScoreLabel(breakdown.total);
   const recommendation = getRecommendation(answers, breakdown.total);
   const bottlenecks = getBottlenecks(answers);
-  const timeSaving = getTimeSavingRange(answers);
   const firstPhaseScope = getFirstPhaseScope(recommendation.type, answers);
   const consultationChecklist = getConsultationChecklist(recommendation.type);
   const consultantQuestions = getConsultantQuestions(answers);
@@ -523,7 +510,6 @@ export function runDiagnosis(answers: Answers): DiagnosisResult {
     label,
     recommendation,
     bottlenecks,
-    timeSaving,
     firstPhaseScope,
     consultationChecklist,
     consultantQuestions,

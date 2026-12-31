@@ -159,9 +159,14 @@ export default function Home() {
                 >
                   업무 자동화 상담
                 </TrackedLink>
-                <a href="#cases" className="btn btn-line min-h-13 px-6">
+                <TrackedLink
+                  href="#cases"
+                  event="demo_click"
+                  params={{ segment: "business", location: "hero" }}
+                  className="btn btn-line min-h-13 px-6"
+                >
                   실제 작동 예시 보기
-                </a>
+                </TrackedLink>
               </div>
               <p className="mt-5 text-[15px] text-body">
                 무엇부터 바꿀지 막막하다면{" "}
@@ -329,7 +334,7 @@ export default function Home() {
                 />
                 <TrackedLink
                   href="/demo/service-flow.html"
-                  event="demo_view"
+                  event="demo_click"
                   params={{ segment: "business", service: "workflow", location: "home_cases" }}
                   className="btn btn-primary mt-5 self-stretch sm:self-start lg:mt-auto"
                 >
@@ -351,7 +356,7 @@ export default function Home() {
                 />
                 <TrackedLink
                   href="/solutions/store#screens"
-                  event="demo_view"
+                  event="demo_click"
                   params={{ segment: "business", service: "store", location: "home_cases" }}
                   className="btn btn-line mt-5 lg:mt-auto"
                 >

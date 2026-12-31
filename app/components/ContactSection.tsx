@@ -1,6 +1,7 @@
 import ConsultForm from "./ConsultForm";
+import TrackedLink from "./TrackedLink";
 import { BUSINESS_EMAIL, CONSULT_HOURS, EDUCATION_EMAIL } from "../lib/site";
-import type { Segment } from "../lib/track";
+import type { Segment, ServiceName } from "../lib/track";
 
 export default function ContactSection({
   segment,
@@ -13,7 +14,7 @@ export default function ContactSection({
   title: string;
   description: string;
   defaultTopic?: string;
-  service?: string;
+  service?: ServiceName;
 }) {
   const email = segment === "business" ? BUSINESS_EMAIL : EDUCATION_EMAIL;
   return (
@@ -37,9 +38,14 @@ export default function ContactSection({
             <div>
               <dt className="font-semibold text-white">이메일</dt>
               <dd>
-                <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white">
+                <TrackedLink
+                  href={`mailto:${email}`}
+                  event="email_consultation_click"
+                  params={{ segment, service, location: "contact_section" }}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
+                >
                   {email}
-                </a>
+                </TrackedLink>
               </dd>
             </div>
           </dl>

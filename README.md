@@ -31,13 +31,28 @@ OZ.K Lab 공식 홈페이지 — 중소기업과 매장의 반복 업무를 줄�
 | `/xr-education` | 꿈따라 XR 직업체험 소개와 교육기관 문의 (업무 자동화 상담과 분리) |
 | `/flow-check` | 3분 업무 자가진단 |
 | `/demo/service-flow.html` | 업무 흐름 시연 화면 (가상 데이터, 검색 제외) |
-| `/terms` · `/privacy` | 약관, 개인정보 처리방침 |
+| `/terms` · `/privacy` | 약관, 개인정보 처리방침 (개정을 공지하면 `/privacy/시행일`에 이전·개정 방침이 함께 공개됨) |
 
 > `/#cases`, `/#process`, `/flow-check`는 카카오채널 메뉴에서 연결 중이므로 주소를 바꾸지 않습니다.
 
 - 서비스 문구와 화면: `app/lib/solutions.ts`
 - 연락처, 상담 시간, 외부 주소: `app/lib/site.ts`
-- 전환 이벤트: `app/lib/track.ts` (`NEXT_PUBLIC_GA_ID`가 설정된 운영 환경에서만 전송, 상담 내용과 연락처는 전송하지 않음)
+- 분석 이벤트 이름과 허용값: `app/lib/track.ts`
+
+## 방문 통계(GA4)와 개인정보 처리방침
+
+방문 통계는 기본으로 꺼져 있습니다. 아래 조건을 모두 갖춘 배포에서 방문자가 허용한 경우에만 수집합니다.
+
+1. 운영 배포 환경(`VERCEL_ENV=production`)과 운영 주소(`ozklab.kr`, `www.ozklab.kr`)
+2. `NEXT_PUBLIC_GA_ID`(G- 형식)와 `NEXT_PUBLIC_GA_ENABLED=true`
+3. 방문 통계를 반영한 개정 방침의 시행 (`app/lib/privacy-revision.ts`)
+
+방침을 개정하는 순서는 다음과 같습니다.
+
+1. `app/lib/privacy-revision.ts`에 확정된 내용과 공지일, 시행일을 채워 공지일에 배포합니다. 공지 기간이 짧으면 빌드가 멈춥니다.
+2. 시행일에 다시 배포하면 `/privacy`가 개정 방침으로 바뀝니다. 방문 통계도 이때부터 켤 수 있습니다.
+
+끄려면 `NEXT_PUBLIC_GA_ENABLED`를 `false`로 바꾸고 다시 배포합니다. 상담 내용, 연락처, 진단 답변과 결과, 주소의 쿼리는 전송하지 않습니다.
 
 ## 로컬 개발
 

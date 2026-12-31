@@ -23,9 +23,9 @@ export default function SheetDemo() {
 
   function update(index: number, status: Status) {
     setRows((prev) => prev.map((r, i) => (i === index ? { ...r, status } : r)));
+    /* 여러 번 바꿔도 한 번만 남긴다. */
     if (!tracked.current) {
-      tracked.current = true;
-      track("demo_view", { segment: "business", service: "spreadsheet", location: "sheet_demo" });
+      tracked.current = track("demo_click", { segment: "business", service: "spreadsheet", location: "sheet_demo" });
     }
   }
 

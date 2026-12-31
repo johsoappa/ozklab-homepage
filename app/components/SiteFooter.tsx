@@ -1,4 +1,7 @@
 import Link from "next/link";
+import AnalyticsSettingsButton from "./AnalyticsSettingsButton";
+import TrackedLink from "./TrackedLink";
+import { POLICY_PHASE, REVISION, formatDate } from "../lib/privacy-policy";
 import { BUSINESS_EMAIL, CONSULT_HOURS, EDUCATION_EMAIL, KAKAO_CHANNEL_URL, KKUMDDARA_URL } from "../lib/site";
 import { SOLUTIONS } from "../lib/solutions";
 
@@ -36,14 +39,25 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <a href={KAKAO_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  카카오톡 상담<span className="sr-only"> (새 창 열림)</span>
-                </a>
+                <TrackedLink
+                  href={KAKAO_CHANNEL_URL}
+                  event="kakao_consultation_click"
+                  params={{ segment: "business", location: "footer" }}
+                  newTab
+                  className={linkClass}
+                >
+                  카카오톡 상담
+                </TrackedLink>
               </li>
               <li>
-                <a href={`mailto:${BUSINESS_EMAIL}`} className={linkClass}>
+                <TrackedLink
+                  href={`mailto:${BUSINESS_EMAIL}`}
+                  event="email_consultation_click"
+                  params={{ segment: "business", location: "footer" }}
+                  className={linkClass}
+                >
                   {BUSINESS_EMAIL}
-                </a>
+                </TrackedLink>
               </li>
             </ul>
           </div>
@@ -57,14 +71,25 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <a href={KKUMDDARA_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  꿈따라 진로탐색 서비스<span className="sr-only"> (새 창 열림)</span>
-                </a>
+                <TrackedLink
+                  href={KKUMDDARA_URL}
+                  event="demo_click"
+                  params={{ segment: "education", service: "kkumddara", location: "footer" }}
+                  newTab
+                  className={linkClass}
+                >
+                  꿈따라 진로탐색 서비스
+                </TrackedLink>
               </li>
               <li>
-                <a href={`mailto:${EDUCATION_EMAIL}`} className={linkClass}>
+                <TrackedLink
+                  href={`mailto:${EDUCATION_EMAIL}`}
+                  event="email_consultation_click"
+                  params={{ segment: "education", location: "footer" }}
+                  className={linkClass}
+                >
                   {EDUCATION_EMAIL}
-                </a>
+                </TrackedLink>
               </li>
             </ul>
           </div>
@@ -75,13 +100,22 @@ export default function SiteFooter() {
             오즈케이랩(OZ.K Lab) · 대표 OZ.Kim · <span className="whitespace-nowrap">사업자등록번호 337-23-02160</span>
             <br />© 오즈케이랩. All rights reserved.
           </p>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap gap-x-5">
+            {POLICY_PHASE === "notice" && REVISION && (
+              <Link
+                href={`/privacy/${REVISION.effectiveOn}`}
+                className="inline-flex min-h-11 items-center font-semibold text-brand-ink hover:underline"
+              >
+                개인정보 처리방침 개정 안내 ({formatDate(REVISION.effectiveOn)} 시행)
+              </Link>
+            )}
             <Link href="/terms" className="inline-flex min-h-11 items-center hover:underline">
               이용약관
             </Link>
             <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-ink hover:underline">
               개인정보 처리방침
             </Link>
+            <AnalyticsSettingsButton className="inline-flex min-h-11 items-center hover:underline" />
           </div>
         </div>
       </div>

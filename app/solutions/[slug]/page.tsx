@@ -8,7 +8,6 @@ import ScreenFigure from "../../components/ScreenFigure";
 import SheetDemo from "../../components/SheetDemo";
 import SiteFooter from "../../components/SiteFooter";
 import SiteHeader from "../../components/SiteHeader";
-import TrackView from "../../components/TrackView";
 import TrackedLink from "../../components/TrackedLink";
 import { SITE_URL, jsonLd, pageMetadata } from "../../lib/site";
 import { SCREENS, SOLUTIONS, getSolution, type SolutionSlug } from "../../lib/solutions";
@@ -69,7 +68,6 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceJsonLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbJsonLd)} />
-      <TrackView service={solution.slug} segment="business" />
       <SiteHeader />
 
       <main id="main">
@@ -99,7 +97,7 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
                 {solution.slug === "workflow" && (
                   <TrackedLink
                     href="/demo/service-flow.html"
-                    event="demo_view"
+                    event="demo_click"
                     params={{ segment: "business", service: "workflow", location: "solution_hero" }}
                     className="btn btn-line min-h-13 px-6"
                   >
@@ -107,9 +105,14 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
                   </TrackedLink>
                 )}
                 {solution.slug === "store" && (
-                  <a href="#screens" className="btn btn-line min-h-13 px-6">
+                  <TrackedLink
+                    href="#screens"
+                    event="demo_click"
+                    params={{ segment: "business", service: "store", location: "solution_hero" }}
+                    className="btn btn-line min-h-13 px-6"
+                  >
                     사장님 화면 보기
-                  </a>
+                  </TrackedLink>
                 )}
               </div>
             </div>

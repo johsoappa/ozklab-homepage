@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import TrackedLink from "./TrackedLink";
-import type { Segment } from "../lib/track";
+import type { Segment, ServiceName } from "../lib/track";
 
 /* 첫 화면을 지나면 나타나고, 상담 영역에 닿으면 사라지는 모바일 하단 버튼 */
 export default function MobileCta({
@@ -12,7 +12,7 @@ export default function MobileCta({
 }: {
   label: string;
   segment: Segment;
-  service?: string;
+  service?: ServiceName;
 }) {
   const [pastHero, setPastHero] = useState(false);
   const [reachedContact, setReachedContact] = useState(false);
@@ -39,7 +39,7 @@ export default function MobileCta({
   return (
     <div
       inert={!show}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-5 pt-3 transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-[var(--consent-h,0px)] z-40 border-t border-line bg-white px-5 pt-3 transition-transform duration-300 md:hidden ${
         show ? "translate-y-0" : "translate-y-full"
       }`}
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}

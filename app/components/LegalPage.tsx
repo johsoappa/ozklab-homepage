@@ -1,19 +1,26 @@
 import Link from "next/link";
+import AnalyticsSettingsButton from "./AnalyticsSettingsButton";
 
 export const LEGAL_EFFECTIVE_DATE = "2026년 11월 3일";
 
 export type LegalSection = {
+  /** 다른 화면에서 이 항목으로 바로 연결할 때 쓰는 주소 */
+  id?: string;
   title: string;
   body: React.ReactNode;
 };
 
 export default function LegalPage({
   title,
+  effectiveDate = LEGAL_EFFECTIVE_DATE,
   intro,
+  notice,
   sections,
 }: {
   title: string;
+  effectiveDate?: string;
   intro: string;
+  notice?: React.ReactNode;
   sections: LegalSection[];
 }) {
   return (
@@ -39,17 +46,18 @@ export default function LegalPage({
         >
           {title}
         </h1>
-        <p className="text-sm text-gray-500 mb-8">시행일: {LEGAL_EFFECTIVE_DATE}</p>
+        <p className="text-sm text-gray-500 mb-8">시행일: {effectiveDate}</p>
         <p
           className="text-sm sm:text-base text-gray-600 mb-10"
           style={{ lineHeight: "1.85", wordBreak: "keep-all" }}
         >
           {intro}
         </p>
+        {notice}
 
         <div className="space-y-9">
           {sections.map((s, i) => (
-            <section key={i}>
+            <section key={i} id={s.id}>
               <h2
                 className="text-lg font-bold text-gray-900 mb-3"
                 style={{ wordBreak: "keep-all" }}
@@ -68,7 +76,7 @@ export default function LegalPage({
 
         <nav
           aria-label="관련 문서"
-          className="mt-14 pt-6 border-t border-gray-100 flex gap-5 text-sm"
+          className="mt-14 pt-6 border-t border-gray-100 flex flex-wrap gap-x-5 text-sm"
         >
           <Link href="/terms" className="inline-block py-3 text-gray-600 hover:text-gray-900 hover:underline">
             이용약관
@@ -76,6 +84,7 @@ export default function LegalPage({
           <Link href="/privacy" className="inline-block py-3 text-gray-600 hover:text-gray-900 hover:underline">
             개인정보 처리방침
           </Link>
+          <AnalyticsSettingsButton className="inline-block py-3 text-gray-600 hover:text-gray-900 hover:underline" />
         </nav>
       </main>
     </div>

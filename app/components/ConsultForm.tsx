@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { track, type Segment } from "../lib/track";
+import { track, type Segment, type ServiceName } from "../lib/track";
 import { BUSINESS_EMAIL, EDUCATION_EMAIL, KAKAO_CHANNEL_URL } from "../lib/site";
 
 type Copy = {
@@ -14,7 +14,8 @@ type Copy = {
   contactLabel: string;
   contactPlaceholder: string;
   email: string;
-  privacyNote: string;
+  channels: string;
+  inputNote: string;
 };
 
 const COPY: Record<Segment, Copy> = {
@@ -27,7 +28,8 @@ const COPY: Record<Segment, Copy> = {
     contactLabel: "연락받을 방법 (선택)",
     contactPlaceholder: "이메일 또는 전화번호",
     email: BUSINESS_EMAIL,
-    privacyNote: "고객 명단이나 원본 파일은 보내지 않으셔도 됩니다.",
+    channels: "카카오톡이나 메일",
+    inputNote: "고객 명단이나 원본 파일은 보내지 않으셔도 됩니다.",
   },
   education: {
     heading: "[꿈따라 XR 교육기관 문의]",
@@ -38,12 +40,13 @@ const COPY: Record<Segment, Copy> = {
     contactLabel: "기관명과 연락받을 방법 (선택)",
     contactPlaceholder: "예: ○○중학교 진로부, 이메일 주소",
     email: EDUCATION_EMAIL,
-    privacyNote: "학생 이름이나 명단은 보내지 않으셔도 됩니다.",
+    channels: "메일",
+    inputNote: "학생 이름이나 명단 등 개인정보는 입력하지 마세요.",
   },
 };
 
 /* 새 창으로 이동하기 전에 끝나야 하므로 동기 복사를 먼저 쓰고, 막히면 Clipboard API로 시도한다. */
-function copyText(text: string) {
+async function copyText(text: string) {
   const el = document.createElement("textarea");
   el.value = text;
   el.setAttribute("readonly", "");
@@ -58,7 +61,7 @@ function copyText(text: string) {
     ok = false;
   }
   el.remove();
-  return ok ? Promise.resolve() : navigator.clipboard.writeText(text);
+  if (!ok) await navigator.clipboard.writeText(text);
 }
 
 type Status = { tone: "ok" | "warn"; text: string } | null;
@@ -70,7 +73,7 @@ export default function ConsultForm({
 }: {
   segment: Segment;
   defaultTopic?: string;
-  service?: string;
+  service?: ServiceName;
 }) {
   const copy = COPY[segment];
   const id = useId();
@@ -126,6 +129,7 @@ export default function ConsultForm({
       </label>
       <textarea
         id={`${id}-detail`}
+        aria-describedby={`${id}-note`}
         rows={3}
         maxLength={600}
         value={detail}
@@ -133,6 +137,9 @@ export default function ConsultForm({
         placeholder={copy.detailPlaceholder}
         className={fieldClass}
       />
+      <p id={`${id}-note`} className="mt-1.5 text-sm leading-relaxed text-body">
+        {copy.inputNote}
+      </p>
 
       <label htmlFor={`${id}-contact`} className="mb-2 mt-4 block text-[15px] font-semibold">
         {copy.contactLabel}
@@ -193,7 +200,7 @@ export default function ConsultForm({
             </a>
             <button
               type="button"
-              onClick={() => runCopy(`문의 내용을 복사했습니다. ${copy.email}로 붙여넣어 보내 주세요.`)}
+              onClick={() => runCopy(`문의 내용을 복사했습니다. ${copy.email}로 보내는 메일에 붙여넣어 주세요. 보내셔야 접수됩니다.`)}
               className="btn btn-line"
             >
               문의 내용 복사
@@ -212,7 +219,8 @@ export default function ConsultForm({
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-body">
-        작성한 내용은 홈페이지에 저장되지 않고, 직접 보내실 때만 전달됩니다. {copy.privacyNote}{" "}
+        작성·복사하거나 메일 앱을 여는 것만으로는 접수되지 않습니다. {copy.channels}에서 직접 보내신 내용만 전달되며,
+        홈페이지에는 저장되지 않습니다.{" "}
         <Link href="/privacy" className="inline-block py-1 underline underline-offset-2 hover:text-ink">
           개인정보 처리방침
         </Link>

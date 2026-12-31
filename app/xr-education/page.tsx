@@ -4,7 +4,6 @@ import MobileCta from "../components/MobileCta";
 import ScreenFigure from "../components/ScreenFigure";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
-import TrackView from "../components/TrackView";
 import TrackedLink from "../components/TrackedLink";
 import { KKUMDDARA_URL, pageMetadata } from "../lib/site";
 
@@ -34,7 +33,6 @@ const kkumddaraPoints = [
 export default function XrEducationPage() {
   return (
     <>
-      <TrackView service="xr_education" segment="education" />
       <SiteHeader />
 
       <main id="main">
@@ -67,9 +65,14 @@ export default function XrEducationPage() {
               >
                 교육기관 문의하기
               </TrackedLink>
-              <a href="#kkumddara" className="btn btn-line min-h-13 px-6">
+              <TrackedLink
+                href="#kkumddara"
+                event="demo_click"
+                params={{ segment: "education", service: "kkumddara", location: "xr_hero" }}
+                className="btn btn-line min-h-13 px-6"
+              >
                 지금 이용할 수 있는 꿈따라 보기
-              </a>
+              </TrackedLink>
             </div>
           </div>
         </section>
@@ -113,7 +116,7 @@ export default function XrEducationPage() {
               </ul>
               <TrackedLink
                 href={KKUMDDARA_URL}
-                event="demo_view"
+                event="demo_click"
                 params={{ segment: "education", service: "kkumddara", location: "xr_page" }}
                 newTab
                 className="btn btn-line mt-7"
