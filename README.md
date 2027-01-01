@@ -9,7 +9,7 @@ OZ.K Lab 공식 홈페이지 — 중소기업과 매장의 반복 업무를 줄�
 - **Styling**: Tailwind CSS v4
 - **Animation**: Framer Motion (자가진단 페이지에서만 사용)
 - **Icons**: Lucide React
-- **Font**: Pretendard (CDN)
+- **Font**: Pretendard 1.3.9 (직접 제공: `public/fonts/pretendard-1.3.9`, SIL OFL 1.1)
 - **Deployment**: Vercel
 - **Domain**: ozklab.kr
 

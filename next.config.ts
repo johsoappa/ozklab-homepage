@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      {
+        // public 파일은 기본적으로 방문할 때마다 다시 확인한다. 글꼴은 폴더 이름에 버전이 있어 1년 캐시한다.
+        source: "/fonts/pretendard-1.3.9/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
 };
