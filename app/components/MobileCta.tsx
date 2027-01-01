@@ -38,6 +38,7 @@ export default function MobileCta({
 
   return (
     <div
+      data-mobile-cta
       inert={!show}
       className={`fixed inset-x-0 bottom-[var(--consent-h,0px)] z-40 border-t border-line bg-white px-5 pt-3 transition-transform duration-300 md:hidden ${
         show ? "translate-y-0" : "translate-y-full"

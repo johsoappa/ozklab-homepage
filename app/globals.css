@@ -38,6 +38,13 @@ html {
   scroll-padding-bottom: var(--consent-h, 0px);
 }
 
+/* 모바일 하단 버튼이 있는 화면에서는 그 높이만큼 더 띄운다. 키보드로 이동한 항목이 버튼 뒤에 숨지 않게 한다. */
+@media (width < 48rem) {
+  html:has([data-mobile-cta]) {
+    scroll-padding-bottom: calc(var(--consent-h, 0px) + 5rem + env(safe-area-inset-bottom));
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
