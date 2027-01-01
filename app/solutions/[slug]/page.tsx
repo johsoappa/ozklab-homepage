@@ -9,6 +9,7 @@ import SheetDemo from "../../components/SheetDemo";
 import SiteFooter from "../../components/SiteFooter";
 import SiteHeader from "../../components/SiteHeader";
 import TrackedLink from "../../components/TrackedLink";
+import WorknoteDemoLink from "../../components/WorknoteDemoLink";
 import { SITE_URL, jsonLd, pageMetadata } from "../../lib/site";
 import { SCREENS, SOLUTIONS, getSolution, type SolutionSlug } from "../../lib/solutions";
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/solutions/[slug]"
 
 function HeroVisual({ slug }: { slug: SolutionSlug }) {
   const sizes = "(min-width: 1024px) 620px, 100vw";
-  if (slug === "workflow") return <ScreenFigure screen={SCREENS.flowDashboard} sizes={sizes} eager />;
+  if (slug === "workflow") return <ScreenFigure screen={SCREENS.worknoteDashboard} sizes={sizes} eager />;
   if (slug === "store") {
     return <ScreenFigure screen={SCREENS.albaWorker} sizes="320px" eager className="mx-auto w-full max-w-72" />;
   }
@@ -95,14 +96,9 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
                   이 서비스 상담하기
                 </TrackedLink>
                 {solution.slug === "workflow" && (
-                  <TrackedLink
-                    href="/demo/service-flow.html"
-                    event="demo_click"
-                    params={{ segment: "business", service: "workflow", location: "solution_hero" }}
-                    className="btn btn-line min-h-13 px-6"
-                  >
-                    시연 화면 열기
-                  </TrackedLink>
+                  <WorknoteDemoLink location="solution_hero" className="btn btn-line min-h-13 px-6">
+                    통합 업무관리 시연하기
+                  </WorknoteDemoLink>
                 )}
                 {solution.slug === "store" && (
                   <TrackedLink
@@ -176,10 +172,18 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
             </dl>
 
             {solution.slug === "workflow" && (
-              <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
-                <ScreenFigure screen={SCREENS.flowIntake} sizes="(min-width: 1024px) 640px, 100vw" />
-                <ScreenFigure screen={SCREENS.flowHistory} sizes="(min-width: 1024px) 400px, 100vw" />
-              </div>
+              <>
+                <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
+                  <ScreenFigure screen={SCREENS.worknoteIntake} sizes="(min-width: 1024px) 640px, 100vw" />
+                  <ScreenFigure screen={SCREENS.worknoteHistory} sizes="(min-width: 1024px) 400px, 100vw" />
+                </div>
+                <Link
+                  href="/worknote"
+                  className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-ink underline underline-offset-4 hover:text-ink"
+                >
+                  접수부터 월 마감까지 보기
+                </Link>
+              </>
             )}
             {solution.slug === "store" && (
               <ScreenFigure

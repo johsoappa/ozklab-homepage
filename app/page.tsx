@@ -8,6 +8,7 @@ import SheetDemo from "./components/SheetDemo";
 import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
 import TrackedLink from "./components/TrackedLink";
+import WorknoteDemoLink from "./components/WorknoteDemoLink";
 import { BUSINESS_EMAIL, KAKAO_CHANNEL_URL, SITE_URL, jsonLd } from "./lib/site";
 import { SCREENS, SOLUTIONS, getSolution, type SolutionSlug } from "./lib/solutions";
 
@@ -112,7 +113,7 @@ const FAQ_JSON_LD = {
 
 function SolutionVisual({ slug }: { slug: SolutionSlug }) {
   if (slug === "workflow") {
-    return <ScreenFigure screen={SCREENS.flowIntake} sizes="(min-width: 1024px) 620px, 100vw" />;
+    return <ScreenFigure screen={SCREENS.worknoteIntake} sizes="(min-width: 1024px) 620px, 100vw" />;
   }
   if (slug === "store") {
     return (
@@ -159,14 +160,9 @@ export default function Home() {
                 >
                   업무 자동화 상담
                 </TrackedLink>
-                <TrackedLink
-                  href="#cases"
-                  event="demo_click"
-                  params={{ segment: "business", location: "hero" }}
-                  className="btn btn-line min-h-13 px-6"
-                >
+                <a href="#cases" className="btn btn-line min-h-13 px-6">
                   실제 작동 예시 보기
-                </TrackedLink>
+                </a>
               </div>
               <p className="mt-5 text-[15px] text-body">
                 무엇부터 바꿀지 막막하다면{" "}
@@ -181,7 +177,7 @@ export default function Home() {
 
             <div className="relative pb-6 lg:-mr-24 xl:-mr-32">
               <ScreenFigure
-                screen={SCREENS.flowDashboard}
+                screen={SCREENS.worknoteDashboard}
                 sizes="(min-width: 1024px) 760px, 100vw"
                 eager
                 showCaption={false}
@@ -290,6 +286,14 @@ export default function Home() {
                         <dd className="mt-1 text-body">{s.features.map((f) => f.title).join(", ")}</dd>
                       </div>
                     </dl>
+                    {s.slug === "workflow" && (
+                      <Link
+                        href="/worknote"
+                        className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-ink underline underline-offset-4 hover:text-ink"
+                      >
+                        오즈 작업노트 2.0 알아보기
+                      </Link>
+                    )}
                     <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                       <Link href={`/solutions/${s.slug}`} className="btn btn-line">
                         {s.name} 자세히 보기
@@ -321,25 +325,29 @@ export default function Home() {
 
             <div className="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
               <article className="flex flex-col rounded-xl bg-white p-5 sm:p-7">
-                <span className="tag self-start">시연 화면 · 가상 데이터</span>
-                <h3 className="mt-3 text-xl font-bold text-ink sm:text-2xl">접수부터 주간 마감까지, 직접 눌러 보세요</h3>
+                <span className="tag self-start">오즈 작업노트 2.0 · 가상 데이터</span>
+                <h3 className="mt-3 text-xl font-bold text-ink sm:text-2xl">수리는 끝났는데, 이 장비를 출고해도 될까요?</h3>
                 <p className="mt-2 text-base leading-[1.7] text-body">
-                  접수 현황, 시리얼번호 이력, 고객 안내, 주간 마감이 이어지는 흐름을 예시 데이터로 확인할 수 있습니다.
+                  고객 접수부터 검사성적서, 입금과 장비번호까지 한 건에서 확인하세요. 출고를 확정하면 월 마감표에 매출과
+                  미수금이 어떻게 반영되는지도 볼 수 있습니다.
                 </p>
                 <ScreenFigure
-                  screen={SCREENS.flowDashboard}
+                  screen={SCREENS.worknoteDashboard}
                   sizes="(min-width: 1024px) 600px, 100vw"
                   showCaption={false}
                   className="mt-5 lg:mb-6"
                 />
-                <TrackedLink
-                  href="/demo/service-flow.html"
-                  event="demo_click"
-                  params={{ segment: "business", service: "workflow", location: "home_cases" }}
-                  className="btn btn-primary mt-5 self-stretch sm:self-start lg:mt-auto"
-                >
-                  시연 화면 열기
-                </TrackedLink>
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:mt-auto">
+                  <WorknoteDemoLink location="home_cases" className="btn btn-primary">
+                    로그인 없이 시연하기
+                  </WorknoteDemoLink>
+                  <Link
+                    href="/worknote"
+                    className="btn font-semibold text-brand-ink underline underline-offset-4 hover:text-ink"
+                  >
+                    기능과 월 마감 보기
+                  </Link>
+                </div>
               </article>
 
               <article className="flex flex-col rounded-xl bg-white p-5 sm:p-7">

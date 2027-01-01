@@ -24,11 +24,14 @@ export function pageMetadata({
   description,
   path,
   absoluteTitle = false,
+  image = OG_IMAGE,
 }: {
   title: string;
   description: string;
   path: string;
   absoluteTitle?: boolean;
+  /** 공유 미리보기 이미지. 따로 주지 않으면 공용 이미지를 쓴다 */
+  image?: typeof OG_IMAGE;
 }): Metadata {
   const shareTitle = absoluteTitle ? title : `${title} | OZ.K Lab`;
   return {
@@ -42,13 +45,13 @@ export function pageMetadata({
       siteName: "OZ.K Lab",
       locale: "ko_KR",
       type: "website",
-      images: [OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: shareTitle,
       description,
-      images: [OG_IMAGE.url],
+      images: [image.url],
     },
   };
 }

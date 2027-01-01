@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { BUSINESS_TOPICS, EDUCATION_TOPICS, WORKNOTE_TOPICS, connectTopic } from "../lib/consult-topics";
 import { track, type Segment, type ServiceName } from "../lib/track";
 import { BUSINESS_EMAIL, EDUCATION_EMAIL, KAKAO_CHANNEL_URL } from "../lib/site";
 
@@ -22,7 +23,7 @@ const COPY: Record<Segment, Copy> = {
   business: {
     heading: "[OZ.K Lab 업무 자동화 상담]",
     topicLabel: "관심 서비스",
-    topics: ["기업 업무 자동화", "매장 운영 자동화", "엑셀·보고서 자동화", "아직 잘 모르겠어요"],
+    topics: BUSINESS_TOPICS,
     detailLabel: "지금 가장 불편한 업무",
     detailPlaceholder: "예: 매주 담당자 5명의 엑셀 파일을 모아 보고서를 만듭니다.",
     contactLabel: "연락받을 방법 (선택)",
@@ -34,7 +35,7 @@ const COPY: Record<Segment, Copy> = {
   education: {
     heading: "[꿈따라 XR 교육기관 문의]",
     topicLabel: "문의 종류",
-    topics: ["학교·기관 체험 문의", "제휴·협력 제안", "기타 문의"],
+    topics: EDUCATION_TOPICS,
     detailLabel: "문의 내용",
     detailPlaceholder: "예: 중학교 진로 수업에서 활용할 수 있는지 궁금합니다.",
     contactLabel: "기관명과 연락받을 방법 (선택)",
@@ -44,6 +45,9 @@ const COPY: Record<Segment, Copy> = {
     inputNote: "학생 이름이나 명단 등 개인정보는 입력하지 마세요.",
   },
 };
+
+const WORKNOTE_PLACEHOLDER =
+  "예: 출고 내역과 입금 내역을 매달 대조합니다. 미수금과 미출고 건을 고객사별로 정리하고 싶습니다.";
 
 /* 새 창으로 이동하기 전에 끝나야 하므로 동기 복사를 먼저 쓰고, 막히면 Clipboard API로 시도한다. */
 async function copyText(text: string) {
@@ -76,11 +80,22 @@ export default function ConsultForm({
   service?: ServiceName;
 }) {
   const copy = COPY[segment];
+  const worknote = service === "worknote";
   const id = useId();
   const [topic, setTopic] = useState(defaultTopic ?? "");
   const [detail, setDetail] = useState("");
   const [contact, setContact] = useState("");
   const [status, setStatus] = useState<Status>(null);
+
+  /* 버튼이 제안한 주제는 방문자가 직접 고르기 전까지만 받는다. */
+  const chosen = useRef(false);
+  useEffect(
+    () =>
+      connectTopic((suggested) => {
+        if (!chosen.current) setTopic(suggested);
+      }),
+    [],
+  );
 
   const message = [
     copy.heading,
@@ -101,27 +116,41 @@ export default function ConsultForm({
   const fieldClass =
     "w-full rounded-lg border border-gray-400 bg-white px-4 py-3 text-base text-ink placeholder:text-gray-500";
 
+  /* 이미 선택된 기본값을 다시 눌러도 직접 고른 것으로 보려면 onChange가 아니라 onClick이 필요하다. */
+  const topicChips = (topics: string[]) => (
+    <div className="flex flex-wrap gap-2">
+      {topics.map((t) => (
+        <label key={t} className="relative cursor-pointer">
+          <input
+            type="radio"
+            name={`${id}-topic`}
+            value={t}
+            checked={topic === t}
+            onChange={() => setTopic(t)}
+            onClick={() => {
+              chosen.current = true;
+            }}
+            className="peer sr-only"
+          />
+          <span className="inline-flex min-h-11 items-center rounded-lg border border-gray-400 px-3.5 text-[15px] text-gray-700 peer-checked:border-brand-ink peer-checked:bg-brand-soft peer-checked:font-semibold peer-checked:text-brand-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-ink">
+            {t}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+
   return (
     <div className="rounded-xl bg-white p-5 text-ink sm:p-7">
       <fieldset>
         <legend className="mb-2.5 text-[15px] font-semibold">{copy.topicLabel}</legend>
-        <div className="flex flex-wrap gap-2">
-          {copy.topics.map((t) => (
-            <label key={t} className="relative cursor-pointer">
-              <input
-                type="radio"
-                name={`${id}-topic`}
-                value={t}
-                checked={topic === t}
-                onChange={() => setTopic(t)}
-                className="peer sr-only"
-              />
-              <span className="inline-flex min-h-11 items-center rounded-lg border border-gray-400 px-3.5 text-[15px] text-gray-700 peer-checked:border-brand-ink peer-checked:bg-brand-soft peer-checked:font-semibold peer-checked:text-brand-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-ink">
-                {t}
-              </span>
-            </label>
-          ))}
-        </div>
+        {worknote && (
+          <>
+            {topicChips(Object.values(WORKNOTE_TOPICS))}
+            <p className="mb-2 mt-4 text-sm text-body">다른 업무도 상담할 수 있습니다.</p>
+          </>
+        )}
+        {topicChips(copy.topics)}
       </fieldset>
 
       <label htmlFor={`${id}-detail`} className="mb-2 mt-5 block text-[15px] font-semibold">
@@ -130,11 +159,11 @@ export default function ConsultForm({
       <textarea
         id={`${id}-detail`}
         aria-describedby={`${id}-note`}
-        rows={3}
+        rows={worknote ? 4 : 3}
         maxLength={600}
         value={detail}
         onChange={(e) => setDetail(e.target.value)}
-        placeholder={copy.detailPlaceholder}
+        placeholder={worknote ? WORKNOTE_PLACEHOLDER : copy.detailPlaceholder}
         className={fieldClass}
       />
       <p id={`${id}-note`} className="mt-1.5 text-sm leading-relaxed text-body">

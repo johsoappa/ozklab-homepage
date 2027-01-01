@@ -4,7 +4,7 @@
  * page_view와 service_view는 화면 전환을 보고 analytics.ts가 보낸다.
  */
 const SEGMENTS = ["business", "education"] as const;
-const SERVICES = ["workflow", "store", "spreadsheet", "xr_education", "kkumddara"] as const;
+const SERVICES = ["workflow", "worknote", "store", "spreadsheet", "xr_education", "kkumddara"] as const;
 /* 화면 안의 버튼 위치. 방문자의 지리적 위치가 아니다. */
 const LOCATIONS = [
   "header",
@@ -13,6 +13,8 @@ const LOCATIONS = [
   "home_solution",
   "home_cases",
   "solution_hero",
+  "worknote_hero",
+  "worknote_bottom",
   "sheet_demo",
   "xr_hero",
   "xr_page",

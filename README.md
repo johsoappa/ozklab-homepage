@@ -28,15 +28,18 @@ OZ.K Lab 공식 홈페이지 — 중소기업과 매장의 반복 업무를 줄�
 |------|------|
 | `/` | 메인. 고객 문제 → 전후 비교 → 대표 솔루션 → 작동 예시(`#cases`) → 차별점 → 도입 절차(`#process`) → 비용 기준 → 회사 소개 → FAQ → 상담 |
 | `/solutions/workflow` · `/solutions/store` · `/solutions/spreadsheet` | 서비스 상세 |
+| `/worknote` | 오즈 작업노트 2.0 소개. 출고 체험(`#release`), 월 마감(`#monthly-close`), 공개 시연 연결 |
 | `/xr-education` | 꿈따라 XR 직업체험 소개와 교육기관 문의 (업무 자동화 상담과 분리) |
 | `/flow-check` | 3분 업무 자가진단 |
-| `/demo/service-flow.html` | 업무 흐름 시연 화면 (가상 데이터, 검색 제외) |
+| `/demo/service-flow.html` | 예전 시연 주소. `/worknote`로 이동 (307, 쿼리는 넘기지 않음) |
 | `/terms` · `/privacy` | 약관, 개인정보 처리방침 (개정을 공지하면 `/privacy/시행일`에 이전·개정 방침이 함께 공개됨) |
 
 > `/#cases`, `/#process`, `/flow-check`는 카카오채널 메뉴에서 연결 중이므로 주소를 바꾸지 않습니다.
 
 - 서비스 문구와 화면: `app/lib/solutions.ts`
 - 연락처, 상담 시간, 외부 주소: `app/lib/site.ts`
+- 상담 주제: `app/lib/consult-topics.ts`
+- 오즈 작업노트 시연 주소: `app/lib/worknote.ts` (운영 배포에서만 공개 시연본, 그 밖에는 방문을 집계하지 않는 미리보기)
 - 분석 이벤트 이름과 허용값: `app/lib/track.ts`
 
 ## 방문 통계(GA4)와 개인정보 처리방침
@@ -64,6 +67,7 @@ npm run dev
 ## 빌드 & 배포
 
 ```bash
+npm test        # 시연 주소, 예전 주소 이동, 상담 주제 검사
 npm run build   # 프로덕션 빌드
 npm start       # 프로덕션 서버 실행
 ```

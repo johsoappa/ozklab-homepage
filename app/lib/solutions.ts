@@ -26,26 +26,40 @@ export type Solution = {
 };
 
 export const SCREENS = {
-  flowDashboard: {
-    src: "/images/screens/service-flow-dashboard.webp",
+  worknoteDashboard: {
+    src: "/images/screens/worknote-dashboard.webp",
     width: 1920,
     height: 1200,
-    alt: "접수, 진행 중, 견적 대기, 예정일 초과 건수와 오늘 처리할 일을 한 화면에 모은 업무 현황판",
-    caption: "OZ.K Service Flow 시연 화면, 가상 데이터",
+    alt: "전체 접수, 수리 완료, 출고 가능, 출고 보류 건수와 장비별 진행 현황을 모은 오즈 작업노트 대시보드",
+    caption: "오즈 작업노트 2.0 시연 화면, 가상 데이터",
   },
-  flowIntake: {
-    src: "/images/screens/service-flow-intake.webp",
+  worknoteIntake: {
+    src: "/images/screens/worknote-intake.webp",
     width: 1920,
     height: 1140,
-    alt: "거래처별 접수 건의 현재 상태, 담당자, 예정일이 정리된 표",
+    alt: "접수한 장비마다 수리 상태, 최종 검사, 검사성적서, 출고 판단과 다음 담당자가 정리된 표",
     caption: "접수·작업 현황 시연 화면, 가상 데이터",
   },
-  flowHistory: {
-    src: "/images/screens/service-flow-history.webp",
-    width: 885,
-    height: 756,
-    alt: "시리얼번호 하나에 묶인 현재 접수와 과거 조치 이력",
-    caption: "시리얼번호 기준 이력 시연 화면, 가상 데이터",
+  worknoteHistory: {
+    src: "/images/screens/worknote-history.webp",
+    width: 1428,
+    height: 1216,
+    alt: "장비 S/N 하나에 묶인 현재 접수와 지난 수리 세 건의 증상, 조치 내용",
+    caption: "장비 S/N 기준 수리 이력 시연 화면, 가상 데이터",
+  },
+  worknoteHold: {
+    src: "/images/screens/worknote-release-hold.webp",
+    width: 1428,
+    height: 1512,
+    alt: "A-102 검사 합격 후 성적서 미확인으로 출고가 보류된 화면",
+    caption: "A-102 출고 보류 시연 화면, 가상 데이터",
+  },
+  worknoteMonthClose: {
+    src: "/images/screens/worknote-month-close.webp",
+    width: 1920,
+    height: 1164,
+    alt: "2026년 12월 확정 예시에서 출고 매출과 입금이 각각 232,000원으로 일치하는 고객사별 마감표",
+    caption: "월 마감 시연 화면, 2026년 12월 가상 데이터",
   },
   albaWorker: {
     src: "/images/screens/albanote-worker.webp",

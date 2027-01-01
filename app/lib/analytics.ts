@@ -23,6 +23,7 @@ const ENTRY_SOURCES = ["daangn", "school"];
 const PAGES: Record<string, { title: string; view?: { segment: Segment; service: ServiceName } }> = {
   "/": { title: "홈" },
   "/solutions/workflow": { title: "기업 업무 자동화", view: { segment: "business", service: "workflow" } },
+  "/worknote": { title: "오즈 작업노트 2.0", view: { segment: "business", service: "worknote" } },
   "/solutions/store": { title: "매장 운영 자동화", view: { segment: "business", service: "store" } },
   "/solutions/spreadsheet": { title: "엑셀·보고서 자동화", view: { segment: "business", service: "spreadsheet" } },
   "/xr-education": { title: "XR·교육", view: { segment: "education", service: "xr_education" } },

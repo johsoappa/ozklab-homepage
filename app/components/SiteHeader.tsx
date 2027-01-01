@@ -34,7 +34,7 @@ export default function SiteHeader() {
   const cta = isEducation
     ? { href: "/xr-education#contact", label: "교육기관 문의", segment: "education" as const }
     : {
-        href: pathname.startsWith("/solutions/") ? `${pathname}#contact` : "/#contact",
+        href: pathname.startsWith("/solutions/") || pathname === "/worknote" ? `${pathname}#contact` : "/#contact",
         label: "상담 신청",
         segment: "business" as const,
       };

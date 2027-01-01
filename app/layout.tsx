@@ -32,8 +32,7 @@ export default function RootLayout({
   return (
     <html lang="ko" data-scroll-behavior="smooth" className="h-full antialiased">
       <head>
-        {/* 글꼴은 외부 CDN 없이 직접 제공한다. 시연 화면(public/demo)과 같은 주소를 써서 한 번만 받도록
-            import로 합치지 않고 링크로 둔다. */}
+        {/* 글꼴은 외부 CDN 없이 직접 제공한다. 주소에 버전이 있어 1년 캐시되도록 import로 합치지 않고 링크로 둔다. */}
         {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link
           rel="stylesheet"
